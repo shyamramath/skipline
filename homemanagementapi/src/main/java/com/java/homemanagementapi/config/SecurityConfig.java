@@ -45,6 +45,7 @@ public class SecurityConfig {
                 .requestMatchers("/home/fetch/**", "/home/fetchall/**", "/home/search/**", "/home/details/**", "/home/property", "/home/dummyproperty").permitAll()
                 .requestMatchers("/barcodes/**").permitAll()
                 .requestMatchers("/chat/**").permitAll()
+                .requestMatchers("/reviews/**").permitAll()
                 // Swagger endpoints
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**").permitAll()
                 // All other endpoints require authentication

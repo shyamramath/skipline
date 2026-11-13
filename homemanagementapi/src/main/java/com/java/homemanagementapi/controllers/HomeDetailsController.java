@@ -143,8 +143,8 @@ public class HomeDetailsController {
         String htmlBody = String.format("""
             <html>
             <body style="font-family: Arial, sans-serif;">
-                <h2 style="color: #2c3e50;">New Home Added to Inventory</h2>
-                <p>A new property has been added to the ANeighbour inventory.</p>
+                <h2 style="color: #2c3e50;">Thank You for Adding Your Home!</h2>
+                <p>Thank you for adding your home to our inventory. We're excited to have you as part of the ANeighbour community!</p>
 
                 <h3 style="color: #34495e;">Property Details:</h3>
                 <table style="border-collapse: collapse; width: 100%%; max-width: 500px;">
@@ -173,6 +173,11 @@ public class HomeDetailsController {
                         <td style="padding: 8px; border: 1px solid #ddd;">%s</td>
                     </tr>
                 </table>
+
+                <p style="margin-top: 20px; padding: 15px; background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 5px; color: #856404;">
+                    <strong>Disclaimer:</strong> If this home was added without your knowledge or authorization,
+                    please contact us immediately at <a href="mailto:aneighbouratx@gmail.com">aneighbouratx@gmail.com</a>.
+                </p>
 
                 <p style="margin-top: 20px; color: #7f8c8d; font-size: 12px;">
                     This is an automated message from ANeighbour Home Management.

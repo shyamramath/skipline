@@ -17,12 +17,42 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL = "https://www.aneighboratx.com";
+
 export const metadata: Metadata = {
-  title: APP_CONFIG.name,
-  description: APP_CONFIG.description,
+  title: {
+    default: APP_CONFIG.name,
+    template: `%s | ${APP_CONFIG.name}`,
+  },
+  description:
+    "ANeighbour offers professional home inspection, maintenance management, and property tracking services in Texas. Your trusted neighbor for every home need.",
+  metadataBase: new URL(SITE_URL),
   icons: {
     icon: "/Aneighbour.png",
     apple: "/Aneighbour.png",
+  },
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: APP_CONFIG.name,
+    title: "ANeighbour — Your Home, Our Priority",
+    description:
+      "Professional home inspection and maintenance management in Texas. Schedule inspections, track your property, and protect your biggest investment with ANeighbour.",
+    images: [
+      {
+        url: "/Aneighbour.png",
+        width: 1200,
+        height: 630,
+        alt: "ANeighbour — Your Home, Our Priority",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ANeighbour — Your Home, Our Priority",
+    description:
+      "Professional home inspection and maintenance management in Texas. Schedule inspections, track your property, and protect your biggest investment with ANeighbour.",
+    images: ["/Aneighbour.png"],
   },
 };
 

@@ -62,6 +62,9 @@ function PropertyContent() {
   const [error, setError] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "success" | "error">("idle");
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [agreedAuth, setAgreedAuth] = useState(false);
+  const [agreedTerms, setAgreedTerms] = useState(false);
 
   // Get URL params
   const assessorId = searchParams.get("assessorId");
@@ -243,7 +246,7 @@ function PropertyContent() {
               </p>
             )}
             <button
-              onClick={handleAddToInventory}
+              onClick={() => { setAgreedAuth(false); setAgreedTerms(false); setShowConfirmModal(true); }}
               disabled={!user?.phoneNumber || saveStatus === "saving" || saveStatus === "success"}
               title={!user?.phoneNumber ? "Please add your phone number first" : undefined}
               className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
@@ -332,6 +335,81 @@ function PropertyContent() {
           </div>
         </div>
       </div>
+
+      {/* Confirmation Modal */}
+      {showConfirmModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
+            <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">Confirm &amp; Add to Inventory</h2>
+            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+              Please review the details below before adding this property.
+            </p>
+
+            <div className="mt-6 rounded-lg bg-zinc-50 p-4 dark:bg-zinc-800">
+              <p className="text-xs font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">Owner</p>
+              <p className="mt-1 font-semibold text-zinc-900 dark:text-zinc-100">
+                {property?.owner?.names?.[0] || user?.name || user?.email || "—"}
+              </p>
+            </div>
+
+            <div className="mt-3 rounded-lg bg-zinc-50 p-4 dark:bg-zinc-800">
+              <p className="text-xs font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">Property Address</p>
+              <p className="mt-1 font-semibold text-zinc-900 dark:text-zinc-100">
+                {hasSearchedAddress ? searchedAddress.street : property?.addressLine1}
+              </p>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                {hasSearchedAddress
+                  ? `${searchedAddress.city}, ${searchedAddress.state} ${searchedAddress.zipcode || ""}`
+                  : `${property?.city}, ${property?.state} ${property?.zipCode}`}
+              </p>
+            </div>
+
+            <div className="mt-6 space-y-4">
+              <label className="flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={agreedAuth}
+                  onChange={(e) => setAgreedAuth(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-blue-600"
+                />
+                <span className="text-sm text-zinc-700 dark:text-zinc-300">
+                  I confirm that the above name and address are correct, and I am authorized to manage and handle this property.
+                </span>
+              </label>
+              <label className="flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={agreedTerms}
+                  onChange={(e) => setAgreedTerms(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-blue-600"
+                />
+                <span className="text-sm text-zinc-700 dark:text-zinc-300">
+                  I agree to the{" "}
+                  <a href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-700 dark:text-blue-400">Terms of Service</a>
+                  {" "}and{" "}
+                  <a href="/privacy" target="_blank" className="text-blue-600 underline hover:text-blue-700 dark:text-blue-400">Privacy Policy</a>.
+                </span>
+              </label>
+            </div>
+
+            <div className="mt-8 flex gap-3">
+              <button
+                onClick={() => setShowConfirmModal(false)}
+                className="flex-1 rounded-lg border border-zinc-300 px-4 py-2.5 font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              >
+                Cancel
+              </button>
+              <button
+                disabled={!agreedAuth || !agreedTerms}
+                onClick={() => { setShowConfirmModal(false); handleAddToInventory(); }}
+                className="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Confirm &amp; Add Property
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Main Content */}
       <div className="mx-auto max-w-6xl px-6 py-8">

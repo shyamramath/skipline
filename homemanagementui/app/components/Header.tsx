@@ -12,7 +12,7 @@ const navLinks = [
   { href: "/search", label: "Search" },
   { href: "/inventory", label: "Inventory" },
   { href: "/schedule-inspection", label: "Schedule", authRequired: true },
-  { href: "/subscription", label: "Pricing" },
+  // { href: "/subscription", label: "Pricing" },
   { href: "/reviews", label: "Reviews" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },

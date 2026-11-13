@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { APP_CONFIG } from "../config/app.config";
 
 export default function AboutPage() {
@@ -100,61 +101,37 @@ export default function AboutPage() {
             Meet Our Leadership
           </h2>
           <div className="mt-8 grid gap-8 md:grid-cols-2">
-            {[
-              {
-                name: "Sathyan Meethal",
-                role: "Co-Founder & CEO",
-                bio: "Having spent my formative years relocating from India to Kuwait, where I resided for fourteen years, I later transitioned to the United States and gained extensive experience working with multiple companies. Throughout this journey, I contributed significantly to maintaining and repairing homes across numerous American neighborhoods. Inspired by this hands-on experience, I envisioned establishing a home maintenance management company—thus giving rise to the name \"ANEIGHBOR,\" reflecting trust, reliability, and community connection.",
-                image: "👨‍💼",
-              },
-            ].map((member) => (
-              <div
-                key={member.name}
-                className="flex gap-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"
-              >
-                <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-zinc-100 text-3xl dark:bg-zinc-800">
-                  {member.image}
-                </div>
-                <div>
-                  <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">
-                    {member.name}
-                  </h3>
-                  <p className="text-sm text-blue-600 dark:text-blue-400">{member.role}</p>
-                  <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                    {member.bio}
-                  </p>
-                </div>
+            {/* Sathyan Meethal */}
+            <div className="flex gap-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                <Image src="/satyan.jpg" alt="Sathyan Meethal" fill className="object-cover" />
               </div>
-            ))}
+              <div>
+                <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Sathyan Meethal</h3>
+                <p className="text-sm text-blue-600 dark:text-blue-400">Co-Founder &amp; CEO</p>
+                <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                  Having spent my formative years relocating from India to Kuwait, where I resided for fourteen years, I later transitioned to the United States and gained extensive experience working with multiple companies. Throughout this journey, I contributed significantly to maintaining and repairing homes across numerous American neighborhoods. Inspired by this hands-on experience, I envisioned establishing a home maintenance management company—thus giving rise to the name &quot;ANEIGHBOR,&quot; reflecting trust, reliability, and community connection.
+                </p>
+              </div>
+            </div>
+
+            {/* Lisa Park */}
+            <div className="flex gap-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                <Image src="/jana.jpeg" alt="Jenna Hill" fill className="object-cover" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Jenna Hill</h3>
+                <p className="text-sm text-blue-600 dark:text-blue-400">Lead Technology Officer</p>
+                <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                  Lisa architected the ANeighbour digital platform from scratch, transforming how homeowners track, manage, and protect their properties. Her work on QR-code property management, real-time inspection scheduling, and smart report generation has reduced report delivery time by 60% while significantly improving accuracy and detail — giving homeowners the clarity they need, faster.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* By the Numbers */}
-        <section className="mb-16">
-          <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-            By the Numbers
-          </h2>
-          <div className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
-            {[
-              { value: "10,000+", label: "Inspections Completed" },
-              { value: "98%", label: "Customer Satisfaction" },
-              { value: "25+", label: "Certified Inspectors" },
-              { value: "5", label: "Years in Business" },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-xl border border-zinc-200 bg-white p-6 text-center dark:border-zinc-800 dark:bg-zinc-900"
-              >
-                <div className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
-                  {stat.value}
-                </div>
-                <div className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                  {stat.label}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+        {/* By the Numbers — hidden */}
 
         {/* Timeline */}
         <section className="mb-16">
