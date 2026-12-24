@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Property } from "../../types/property";
 import { apiFetch } from "../../lib/apiFetch";
 import { useAuth } from "../../context/AuthContext";
+import InspectionSuccess from "../../components/InspectionSuccess";
 import { caughtErrorMessage, GENERIC_ERROR, responseErrorMessage } from "../../lib/errorMessage";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
@@ -98,6 +99,7 @@ function ScheduleInspectionContent() {
   const [selectedTime, setSelectedTime] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [scheduled, setScheduled] = useState(false);
 
   // Fetch inventory on mount
   useEffect(() => {
@@ -176,7 +178,7 @@ function ScheduleInspectionContent() {
         throw new Error(responseErrorMessage(response, msg));
       }
 
-      window.location.href = `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/schedule-inspection/view`;
+      setScheduled(true);
     } catch (err) {
       setError(caughtErrorMessage(err));
       setSubmitting(false);
@@ -187,6 +189,21 @@ function ScheduleInspectionContent() {
   const today = new Date().toISOString().split("T")[0];
   const hasPhone = !!user?.phoneNumber;
   const canSubmit = hasPhone && selectedProperty && selectedDate && selectedTime && selectedTypes.size > 0;
+
+  if (scheduled && selectedProperty) {
+    return (
+      <InspectionSuccess
+        address={
+          selectedProperty.formattedAddress ||
+          `${selectedProperty.addressLine1}, ${selectedProperty.city}, ${selectedProperty.state} ${selectedProperty.zipCode}`
+        }
+        date={selectedDate}
+        time={selectedTime}
+        types={INSPECTION_TYPES.filter((type) => selectedTypes.has(type.id)).map((type) => type.name)}
+        email={user?.email}
+      />
+    );
+  }
 
   if (loading) {
     return (

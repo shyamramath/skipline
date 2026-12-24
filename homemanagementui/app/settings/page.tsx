@@ -7,6 +7,9 @@ import { useAuth } from "../context/AuthContext";
 
 type Tab = "profile" | "account" | "notifications" | "security";
 
+// Hidden until account deletion is supported; set to true to show it again
+const SHOW_DANGER_ZONE = false;
+
 export default function SettingsPage() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const router = useRouter();
@@ -456,36 +459,38 @@ export default function SettingsPage() {
                 </div>
 
                 {/* Danger Zone */}
-                <div className="rounded-xl border border-red-200 bg-white shadow-sm dark:border-red-900/50 dark:bg-zinc-900">
-                  <div className="border-b border-red-200 px-6 py-5 dark:border-red-900/50">
-                    <h2 className="text-lg font-semibold text-red-600 dark:text-red-400">
-                      Danger Zone
-                    </h2>
-                    <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                      Irreversible actions for your account.
-                    </p>
-                  </div>
-                  <div className="p-6">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                {SHOW_DANGER_ZONE && (
+                  <div className="rounded-xl border border-red-200 bg-white shadow-sm dark:border-red-900/50 dark:bg-zinc-900">
+                    <div className="border-b border-red-200 px-6 py-5 dark:border-red-900/50">
+                      <h2 className="text-lg font-semibold text-red-600 dark:text-red-400">
+                        Danger Zone
+                      </h2>
+                      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                        Irreversible actions for your account.
+                      </p>
+                    </div>
+                    <div className="p-6">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                            Delete Account
+                          </p>
+                          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                            Permanently delete your account and all associated data. This cannot be undone.
+                          </p>
+                        </div>
+                        <button
+                          className="shrink-0 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-100 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/30"
+                          onClick={() =>
+                            alert("Please contact support to delete your account.")
+                          }
+                        >
                           Delete Account
-                        </p>
-                        <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                          Permanently delete your account and all associated data. This cannot be undone.
-                        </p>
+                        </button>
                       </div>
-                      <button
-                        className="shrink-0 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-100 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/30"
-                        onClick={() =>
-                          alert("Please contact support to delete your account.")
-                        }
-                      >
-                        Delete Account
-                      </button>
                     </div>
                   </div>
-                </div>
+                )}
               </div>
             )}
           </div>
