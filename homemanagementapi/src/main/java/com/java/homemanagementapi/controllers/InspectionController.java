@@ -7,6 +7,7 @@ import com.java.homemanagementapi.model.User;
 import com.java.homemanagementapi.repository.HomeRepository;
 import com.java.homemanagementapi.repository.InspectionRepository;
 import com.java.homemanagementapi.repository.UserRepository;
+import com.java.homemanagementapi.service.InspectionNotificationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,13 +25,16 @@ public class InspectionController {
     private final InspectionRepository inspectionRepository;
     private final HomeRepository homeRepository;
     private final UserRepository userRepository;
+    private final InspectionNotificationService notificationService;
 
     public InspectionController(InspectionRepository inspectionRepository,
                                 HomeRepository homeRepository,
-                                UserRepository userRepository) {
+                                UserRepository userRepository,
+                                InspectionNotificationService notificationService) {
         this.inspectionRepository = inspectionRepository;
         this.homeRepository = homeRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     @PostMapping("/schedule")
@@ -69,6 +73,7 @@ public class InspectionController {
         inspection.setStatus("SCHEDULED");
 
         inspectionRepository.save(inspection);
+        notificationService.sendScheduled(inspection, userOpt.get());
 
         return ResponseEntity.ok("Inspection scheduled successfully.");
     }
