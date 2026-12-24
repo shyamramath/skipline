@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { APP_CONFIG } from "../config/app.config";
+import { caughtErrorMessage, GENERIC_ERROR } from "../lib/errorMessage";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 const GOOGLE_PLACE_ID = "ChIJocAoamrTRIYR3ZABCKuasGA";
@@ -102,11 +103,12 @@ export default function ReviewsPage() {
       .then((res) => res.json())
       .then((json: PlacesResponse) => {
         if (json.error || json.status === "REQUEST_DENIED" || !json.result) {
-          throw new Error(json.error || json.status || "No data returned");
+          console.error("Google reviews error:", json.error || json.status);
+          throw new Error(GENERIC_ERROR);
         }
         setData(json.result);
       })
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(caughtErrorMessage(err)))
       .finally(() => setLoading(false));
   }, []);
 

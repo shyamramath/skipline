@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Property } from "../types/property";
 import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../lib/apiFetch";
+import { caughtErrorMessage, GENERIC_ERROR } from "../lib/errorMessage";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
@@ -19,12 +20,12 @@ export default function InventoryPage() {
       try {
         const response = await apiFetch(`${API_BASE_URL}/api/home/myhomes`);
         if (!response.ok) {
-          throw new Error(`Failed to fetch: ${response.status}`);
+          throw new Error(GENERIC_ERROR);
         }
         const data = await response.json();
         setInventory(Array.isArray(data) ? data : []);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to fetch inventory");
+        setError(caughtErrorMessage(err));
       } finally {
         setLoading(false);
       }

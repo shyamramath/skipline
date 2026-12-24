@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiFetch } from "../../lib/apiFetch";
+import { caughtErrorMessage, GENERIC_ERROR } from "../../lib/errorMessage";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
@@ -50,11 +51,11 @@ export default function ViewInspectionsPage() {
   useEffect(() => {
     apiFetch(`${API_BASE_URL}/api/inspection/my`)
       .then((res) => {
-        if (!res.ok) throw new Error(`Failed to fetch: ${res.status}`);
+        if (!res.ok) throw new Error(GENERIC_ERROR);
         return res.json();
       })
       .then((data) => setInspections(Array.isArray(data) ? data : []))
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(caughtErrorMessage(err)))
       .finally(() => setLoading(false));
   }, []);
 

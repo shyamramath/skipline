@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Property } from "../../types/property";
 import { apiFetch } from "../../lib/apiFetch";
 import { useAuth } from "../../context/AuthContext";
+import { caughtErrorMessage, GENERIC_ERROR, responseErrorMessage } from "../../lib/errorMessage";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
@@ -104,7 +105,7 @@ function ScheduleInspectionContent() {
       try {
         const response = await apiFetch(`${API_BASE_URL}/api/home/myhomes`);
         if (!response.ok) {
-          throw new Error(`Failed to fetch: ${response.status}`);
+          throw new Error(GENERIC_ERROR);
         }
         const data = await response.json();
         const properties: Property[] = Array.isArray(data) ? data : [];
@@ -118,7 +119,7 @@ function ScheduleInspectionContent() {
           if (match) setSelectedProperty(match);
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to fetch inventory");
+        setError(caughtErrorMessage(err));
       } finally {
         setLoading(false);
       }
@@ -172,12 +173,12 @@ function ScheduleInspectionContent() {
 
       if (!response.ok) {
         const msg = await response.text();
-        throw new Error(msg || `Failed to schedule: ${response.status}`);
+        throw new Error(responseErrorMessage(response, msg));
       }
 
       window.location.href = `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/schedule-inspection/view`;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to schedule inspection. Please try again.");
+      setError(caughtErrorMessage(err));
       setSubmitting(false);
     }
   }

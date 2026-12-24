@@ -29,6 +29,10 @@ export default function LoginPage() {
     );
   }
 
+  // Only reached in the browser: the prerendered page always shows the loading state above
+  const sessionExpired =
+    new URLSearchParams(window.location.search).get("reason") === "session_expired";
+
   return (
     <div className="flex min-h-screen bg-zinc-50 dark:bg-zinc-950">
 
@@ -116,6 +120,15 @@ export default function LoginPage() {
           <p className="mt-2 text-zinc-500 dark:text-zinc-400">
             Sign in to your {APP_CONFIG.name} account to continue
           </p>
+
+          {sessionExpired && (
+            <p
+              role="status"
+              className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-300"
+            >
+              Please log in to continue. Your session may have expired.
+            </p>
+          )}
 
           {/* Security notice */}
           <div className="mt-6 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 dark:border-blue-900/40 dark:bg-blue-900/20">

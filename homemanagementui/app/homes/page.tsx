@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Home } from "../types/home";
+import { caughtErrorMessage, GENERIC_ERROR } from "../lib/errorMessage";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
@@ -15,14 +16,14 @@ export default function HomesPage() {
       try {
         const response = await fetch(`${API_BASE_URL}/api/home/details`);
         if (!response.ok) {
-          throw new Error(`Failed to fetch: ${response.status}`);
+          throw new Error(GENERIC_ERROR);
         }
         const data = await response.json();
         console.log("API Response:", data);
         // Handle both single object and array response
         setHomes(Array.isArray(data) ? data : [data]);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to fetch home details");
+        setError(caughtErrorMessage(err));
       } finally {
         setLoading(false);
       }

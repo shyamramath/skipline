@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Property } from "../types/property";
 import { apiFetch } from "../lib/apiFetch";
 import { useAuth } from "../context/AuthContext";
+import { caughtErrorMessage, GENERIC_ERROR, responseErrorMessage } from "../lib/errorMessage";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -94,7 +95,7 @@ function PropertyContent() {
       const responseText = await response.text();
 
       if (!response.ok) {
-        throw new Error(responseText || `Failed to save: ${response.status}`);
+        throw new Error(responseErrorMessage(response, responseText));
       }
 
       setSaveStatus("success");
@@ -106,7 +107,7 @@ function PropertyContent() {
         : `${BASE_PATH}/services`;
     } catch (err) {
       setSaveStatus("error");
-      setSaveMessage(err instanceof Error ? err.message : "Failed to save property");
+      setSaveMessage(caughtErrorMessage(err));
 
       // Reset error after 5 seconds
       setTimeout(() => {
@@ -131,6 +132,7 @@ function PropertyContent() {
           const formattedAddress = `${searchedAddress.street}, ${searchedAddress.city}, ${searchedAddress.state} ${searchedAddress.zipcode || ""}`.trim();
           response = await fetch(`${API_BASE_URL}/api/home/property`, {
             method: "POST",
+            credentials: "include",
             headers: {
               "Content-Type": "application/json",
             },
@@ -146,13 +148,13 @@ function PropertyContent() {
         }
 
         if (!response.ok) {
-          throw new Error(`Failed to fetch: ${response.status}`);
+          throw new Error(GENERIC_ERROR);
         }
         const data = await response.json();
         console.log("Property API Response:", data);
         setProperty(Array.isArray(data) ? data[0] : data);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to fetch property details");
+        setError(caughtErrorMessage(err));
       } finally {
         setLoading(false);
       }

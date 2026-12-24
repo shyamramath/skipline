@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../lib/apiFetch";
+import { caughtErrorMessage, responseErrorMessage } from "../lib/errorMessage";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
@@ -35,12 +36,12 @@ export default function PhoneSetupModal() {
 
       if (!response.ok) {
         const msg = await response.text();
-        throw new Error(msg || "Failed to save phone number.");
+        throw new Error(responseErrorMessage(response, msg));
       }
 
       await refreshSession();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(caughtErrorMessage(err));
       setSubmitting(false);
     }
   }

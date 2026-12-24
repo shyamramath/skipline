@@ -22,8 +22,8 @@ export async function apiFetch(url: string, options: RequestInit = {}): Promise<
     if (response.status === 401) {
       localStorage.removeItem("auth_user");
       window.location.href = `${BASE_PATH}/login?reason=session_expired`;
-      // Return the response anyway so callers can handle it if needed
-      return response;
+      // Never resolve: the page is being replaced, so callers must not show a 401 error meanwhile
+      return new Promise<Response>(() => {});
     }
 
     return response;

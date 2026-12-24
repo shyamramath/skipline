@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AddressSuggestion, SelectedAddress } from "../types/address";
+import { caughtErrorMessage, GENERIC_ERROR } from "../lib/errorMessage";
 
 const SMARTY_KEY = process.env.NEXT_PUBLIC_SMARTY_KEY || "";
 const SMARTY_AUTOCOMPLETE_URL = "https://us-autocomplete-pro.api.smarty.com/lookup";
@@ -56,18 +57,19 @@ export default function AddressSearchPage() {
 
       // Smarty returns errors as a JSON body even on non-200 responses
       if (data.errors?.length) {
-        throw new Error(data.errors[0].message || "Smarty API error");
+        console.error("Smarty error:", data.errors[0].message);
+        throw new Error(GENERIC_ERROR);
       }
 
       if (!response.ok) {
-        throw new Error(`API error: ${response.status}`);
+        throw new Error(GENERIC_ERROR);
       }
 
       // Pro API returns 'result', standard API returns 'suggestions'
       setSuggestions(data.result || data.suggestions || []);
       setShowDropdown(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch suggestions");
+      setError(caughtErrorMessage(err));
       setSuggestions([]);
     } finally {
       setIsLoading(false);

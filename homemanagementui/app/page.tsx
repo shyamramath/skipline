@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Flow, Node } from "./components/Flow";
 import { APP_CONFIG } from "./config/app.config";
 import { useAuth } from "./context/AuthContext";
 import { Property } from "./types/property";
@@ -448,45 +449,18 @@ function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-8 md:grid-cols-3">
-            {/* Step 1 */}
-            <div className="text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30">
-                <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">1</span>
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-                Register Your Home
-              </h3>
-              <p className="mt-2 text-zinc-600 dark:text-zinc-400">
+          <div className="mt-12">
+            <Flow>
+              <Node step={1} title="Register Your Home">
                 Search for your address and add your property to our system. It only takes a minute.
-              </p>
-            </div>
-
-            {/* Step 2 */}
-            <div className="text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30">
-                <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">2</span>
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-                Schedule a Visit
-              </h3>
-              <p className="mt-2 text-zinc-600 dark:text-zinc-400">
+              </Node>
+              <Node step={2} title="Schedule a Visit">
                 Our expert team will visit your home to assess and identify all repair needs.
-              </p>
-            </div>
-
-            {/* Step 3 */}
-            <div className="text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30">
-                <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">3</span>
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-                Get It Fixed
-              </h3>
-              <p className="mt-2 text-zinc-600 dark:text-zinc-400">
+              </Node>
+              <Node step={3} title="Get It Fixed">
                 Sit back and relax while our skilled handymen handle all the repairs professionally.
-              </p>
-            </div>
+              </Node>
+            </Flow>
           </div>
         </div>
       </section>
@@ -557,17 +531,17 @@ function LandingPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="border-t border-zinc-200 bg-blue-600 py-16 dark:border-zinc-800">
+      <section className="border-t border-zinc-200 bg-white py-16 dark:border-zinc-800 dark:bg-zinc-900">
         <div className="mx-auto max-w-4xl px-6 text-center">
-          <h2 className="text-3xl font-bold text-white">
+          <h2 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
             Ready to Get Started?
           </h2>
-          <p className="mt-4 text-lg text-blue-100">
+          <p className="mt-4 text-lg text-zinc-600 dark:text-zinc-400">
             Register your home today and let us take care of all your repair needs.
           </p>
           <Link
             href="/login"
-            className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-8 font-medium text-blue-600 transition-colors hover:bg-blue-50"
+            className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-blue-600 px-8 font-medium text-white transition-colors hover:bg-blue-700"
           >
             Get Started Now
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
