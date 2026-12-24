@@ -8,6 +8,12 @@ public class HttpClient {
 
 
     String apiEndpoint = "https://api.rentcast.io/v1/properties?address=";
+    private final String apiKey;
+
+    public HttpClient(String apiKey) {
+        this.apiKey = apiKey;
+    }
+
     /**
      *
      * @throws Exception
@@ -21,8 +27,7 @@ public class HttpClient {
                     .url(url)
                     .get()
                     .addHeader("accept", "application/json")
-//                    .addHeader("X-Api-Key", "49859dead9ca46d2843337b252ed1d9a")
-                    .addHeader("X-Api-Key", "6a87f3c98f754f63bf0fea873249ab58")
+                    .addHeader("X-Api-Key", apiKey)
                     .build();
             Response response = client.newCall(request).execute();
             return response;

@@ -1,5 +1,8 @@
 package com.java.homemanagementapi.controllers;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.java.homemanagementapi.Home;
 import com.java.homemanagementapi.RequestObject;
 import com.java.homemanagementapi.constants.UrlConstants;
@@ -15,6 +18,7 @@ import org.springframework.beans.factory.annotation.Value;
 import okhttp3.Response;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -40,6 +44,7 @@ import java.util.List;
 public class HomeDetailsController {
 
     private static final Logger log = LoggerFactory.getLogger(HomeDetailsController.class);
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final HttpClient httpClient;
     private final HomeRepository homeRepository;
@@ -57,8 +62,9 @@ public class HomeDetailsController {
 
     public HomeDetailsController(HomeRepository homeRepository, UserRepository userRepository,
                                   BarcodeService barcodeService, TwilioService twilioService,
-                                  EmailService emailService, VonageService vonageService) {
-        this.httpClient = new HttpClient();
+                                  EmailService emailService, VonageService vonageService,
+                                  @Value("${rentcast.api.key}") String rentcastApiKey) {
+        this.httpClient = new HttpClient(rentcastApiKey);
         this.homeRepository = homeRepository;
         this.userRepository = userRepository;
         this.barcodeService = barcodeService;
@@ -75,9 +81,30 @@ public class HomeDetailsController {
     }
 
     @PostMapping(UrlConstants.PROPERTY_PATH)
-    public String getPropertyData(@RequestBody RequestObject requestObject) throws Exception {
-        Response response = httpClient.fetchPropertyData(requestObject.getAddress());
-        return response.body().string();
+    public ResponseEntity<String> getPropertyData(@AuthenticationPrincipal OAuth2User principal,
+                                                  @RequestBody RequestObject requestObject) throws Exception {
+        try (Response response = httpClient.fetchPropertyData(requestObject.getAddress())) {
+            String body = response.body().string();
+            if (!response.isSuccessful()) {
+                log.warn("RentCast property lookup failed with status {}", response.code());
+            } else if (principal == null) {
+                body = removeOwnerDetails(body);
+            }
+            return ResponseEntity.status(response.code())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body);
+        }
+    }
+
+    /** Owner names and mailing addresses are only returned to logged-in users. */
+    private static String removeOwnerDetails(String body) throws IOException {
+        JsonNode root = OBJECT_MAPPER.readTree(body);
+        for (JsonNode property : root.isArray() ? root : List.of(root)) {
+            if (property instanceof ObjectNode node) {
+                node.remove("owner");
+            }
+        }
+        return OBJECT_MAPPER.writeValueAsString(root);
     }
 
     @GetMapping("/dummyproperty")
