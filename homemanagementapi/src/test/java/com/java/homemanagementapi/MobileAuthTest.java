@@ -4,8 +4,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.java.homemanagementapi.model.MobileSession;
 import com.java.homemanagementapi.model.User;
 import com.java.homemanagementapi.repository.HomeRepository;
+import com.java.homemanagementapi.repository.InspectionRepository;
 import com.java.homemanagementapi.repository.MobileSessionRepository;
 import com.java.homemanagementapi.repository.UserRepository;
+import com.java.homemanagementapi.service.EmailService;
+import com.java.homemanagementapi.service.VonageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,13 +51,17 @@ class MobileAuthTest {
     @Autowired MobileSessionRepository sessions;
     @Autowired UserRepository users;
     @Autowired HomeRepository homes;
+    @Autowired InspectionRepository inspections;
     @MockitoBean JwtDecoder googleTokenDecoder;
+    @MockitoBean EmailService emailService; // saving a home must not send real messages
+    @MockitoBean VonageService vonageService;
 
     MockMvc mvc;
 
     @BeforeEach
     void setUp() {
         sessions.deleteAll();
+        inspections.deleteAll();
         homes.deleteAll();
         users.deleteAll();
         mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(security).build();
@@ -144,6 +151,45 @@ class MobileAuthTest {
         details("MINE", "made-up").andExpect(status().isUnauthorized());
         mvc.perform(get("/home/fetchall").accept(MediaType.APPLICATION_JSON)).andExpect(status().isUnauthorized());
         myHomes(token).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].user").doesNotExist());
+    }
+
+    @Test
+    void savingCannotOverwriteAnotherHome() throws Exception {
+        String token = signInForToken();
+        User other = new User();
+        other.setEmail("other@example.com");
+        other.setGoogleId("google-2");
+        saveHome("THEIRS", users.save(other));
+        Long theirId = homes.findByAssessorID("THEIRS").orElseThrow().getDbId();
+
+        mvc.perform(post("/home/save").contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + token)
+                .content("{\"dbId\":" + theirId + ",\"assessorID\":\"NEW\"}")).andExpect(status().isOk());
+
+        assertEquals("THEIRS", homes.findById(theirId).orElseThrow().getAssessorID());
+        assertEquals(1, homes.findByUserEmail("other@example.com").size());
+        assertEquals(1, homes.findByUserEmail("pat@example.com").size());
+    }
+
+    private ResultActions book(String assessorId, String token) throws Exception {
+        return mvc.perform(post("/inspection/schedule").contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + token)
+                .content("{\"assessorId\":\"" + assessorId + "\"}"));
+    }
+
+    @Test
+    void inspectionsCanOnlyBeBookedForOwnHomes() throws Exception {
+        String token = signInForToken();
+        User other = new User();
+        other.setEmail("other@example.com");
+        other.setGoogleId("google-2");
+        saveHome("MINE", users.findByEmail("pat@example.com").orElseThrow());
+        saveHome("THEIRS", users.save(other));
+
+        book("THEIRS", token).andExpect(status().isBadRequest());
+        assertEquals(0, inspections.count());
+        book("MINE", token).andExpect(status().isOk());
+        assertEquals(1, inspections.count());
     }
 
     @Test

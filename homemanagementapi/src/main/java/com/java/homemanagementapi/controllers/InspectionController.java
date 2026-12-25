@@ -44,7 +44,7 @@ public class InspectionController {
 
         String userEmail = principal.getAttribute("email");
 
-        Optional<Home> homeOpt = homeRepository.findByAssessorID(request.getAssessorId());
+        Optional<Home> homeOpt = homeRepository.findByAssessorIDAndUserEmail(request.getAssessorId(), userEmail);
         if (homeOpt.isEmpty()) {
             return ResponseEntity.badRequest().body("Property not found for assessor ID: " + request.getAssessorId());
         }

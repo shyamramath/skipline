@@ -22,6 +22,7 @@ public class Home {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY) // a caller could otherwise overwrite any home
     private Long dbId;
 
     @ManyToOne(fetch = FetchType.LAZY)
