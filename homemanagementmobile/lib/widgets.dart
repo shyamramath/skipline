@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'models.dart';
-
 /// Scrolling page body, kept to a readable width on tablets and in a browser.
 class PageBody extends StatelessWidget {
   const PageBody({super.key, required this.children});
@@ -28,10 +26,16 @@ class PageBody extends StatelessWidget {
   }
 }
 
-class HomeCard extends StatelessWidget {
-  const HomeCard({super.key, required this.home, required this.onTap});
+class PlaceCard extends StatelessWidget {
+  const PlaceCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
 
-  final Home home;
+  final String title;
+  final String subtitle;
   final VoidCallback onTap;
 
   @override
@@ -41,11 +45,8 @@ class HomeCard extends StatelessWidget {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: const IconBadge(Icons.home_outlined),
-        title: Text(
-          home.addressLine1,
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        subtitle: Text(home.cityLine),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       ),

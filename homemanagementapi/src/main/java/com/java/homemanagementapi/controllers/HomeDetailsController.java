@@ -53,6 +53,7 @@ public class HomeDetailsController {
     private final TwilioService twilioService;
     private final EmailService emailService;
     private final VonageService vonageService;
+    private final boolean showOwnerWithoutLogin;
 
     @Value("${app.mail.admin-email:admin@aneighboratx.com}")
     private String adminEmail;
@@ -63,7 +64,9 @@ public class HomeDetailsController {
     public HomeDetailsController(HomeRepository homeRepository, UserRepository userRepository,
                                   BarcodeService barcodeService, TwilioService twilioService,
                                   EmailService emailService, VonageService vonageService,
-                                  @Value("${rentcast.api.key}") String rentcastApiKey) {
+                                  @Value("${rentcast.api.key}") String rentcastApiKey,
+                                  @Value("${app.show-owner-without-login:false}") boolean showOwnerWithoutLogin) {
+        this.showOwnerWithoutLogin = showOwnerWithoutLogin;
         this.httpClient = new HttpClient(rentcastApiKey);
         this.homeRepository = homeRepository;
         this.userRepository = userRepository;
@@ -87,7 +90,7 @@ public class HomeDetailsController {
             String body = response.body().string();
             if (!response.isSuccessful()) {
                 log.warn("RentCast property lookup failed with status {}", response.code());
-            } else if (principal == null) {
+            } else if (principal == null && !showOwnerWithoutLogin) {
                 body = removeOwnerDetails(body);
             }
             return ResponseEntity.status(response.code())
@@ -96,7 +99,7 @@ public class HomeDetailsController {
         }
     }
 
-    /** Owner names and mailing addresses are only returned to logged-in users. */
+    /** Owner names and mailing addresses are personal, so by default only logged-in users get them. */
     private static String removeOwnerDetails(String body) throws IOException {
         JsonNode root = OBJECT_MAPPER.readTree(body);
         for (JsonNode property : root.isArray() ? root : List.of(root)) {

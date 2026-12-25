@@ -80,7 +80,11 @@ class _MyHomes extends StatelessWidget {
             text: 'You haven\'t added a home yet.',
           ),
         for (final home in homes) ...[
-          HomeCard(home: home, onTap: () => openHome(context, home)),
+          PlaceCard(
+            title: home.addressLine1,
+            subtitle: home.cityLine,
+            onTap: () => openHome(context, home),
+          ),
           const SizedBox(height: 12),
         ],
         OutlinedButton.icon(

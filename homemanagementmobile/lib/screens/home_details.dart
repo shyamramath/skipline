@@ -41,6 +41,19 @@ class HomeDetailsScreen extends StatelessWidget {
         (Icons.calendar_today_outlined, 'Year built', '$year'),
     ];
 
+    final owner = [
+      if (home.ownerNames.isNotEmpty)
+        (
+          Icons.person_outline,
+          home.ownerNames.length == 1 ? 'Name' : 'Names',
+          home.ownerNames.join('\n'),
+        ),
+      if (home.ownerMailingAddress case final address?)
+        (Icons.mail_outline, 'Mailing address', address),
+      if (home.ownerOccupied case final occupied?)
+        (Icons.key_outlined, 'Owner lives here', occupied ? 'Yes' : 'No'),
+    ];
+
     return Scaffold(
       appBar: AppBar(title: const Text('Home details')),
       body: PageBody(
@@ -52,15 +65,8 @@ class HomeDetailsScreen extends StatelessWidget {
             ),
           ),
           Text(home.cityLine, style: theme.textTheme.bodyLarge),
-          const SizedBox(height: 20),
-          Card(
-            child: Column(
-              children: [
-                for (final (icon, label, value) in facts)
-                  DetailRow(icon: icon, label: label, value: value),
-              ],
-            ),
-          ),
+          if (owner.isNotEmpty) _Section(title: 'Owner', rows: owner),
+          if (facts.isNotEmpty) _Section(title: 'Home', rows: facts),
           const SizedBox(height: 24),
           if (state.owns(home))
             FilledButton.icon(
@@ -80,6 +86,37 @@ class HomeDetailsScreen extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.rows});
+
+  final String title;
+  final List<(IconData, String, String)> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 24),
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 10),
+        Card(
+          child: Column(
+            children: [
+              for (final (icon, label, value) in rows)
+                DetailRow(icon: icon, label: label, value: value),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

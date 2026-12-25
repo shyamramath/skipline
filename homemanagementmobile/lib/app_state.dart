@@ -29,7 +29,10 @@ class AppState extends ChangeNotifier {
   bool owns(Home home) =>
       homes.any((owned) => owned.assessorId == home.assessorId);
 
-  Future<List<Home>> search(String query) => _repository.searchHomes(query);
+  Future<List<Address>> searchAddresses(String query) =>
+      _repository.searchAddresses(query);
+
+  Future<Home?> findHome(Address address) => _repository.findHome(address);
 
   Future<void> addHome(Home home) async {
     if (owns(home)) return;

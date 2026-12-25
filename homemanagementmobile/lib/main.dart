@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'api_repository.dart';
 import 'app_state.dart';
-import 'repository.dart';
 import 'screens/shell.dart';
 import 'screens/sign_in.dart';
 
-void main() => runApp(ANeighbourApp(state: AppState(SampleRepository())));
+void main() => runApp(ANeighbourApp(state: AppState(ApiRepository())));
 
 class ANeighbourApp extends StatelessWidget {
   const ANeighbourApp({super.key, required this.state});

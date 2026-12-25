@@ -1,9 +1,11 @@
 import 'models.dart';
 
-/// Where the app gets its data. The backend version will implement this too,
-/// so the screens won't need to change.
+/// Where the app gets its data.
 abstract class Repository {
-  Future<List<Home>> searchHomes(String query);
+  Future<List<Address>> searchAddresses(String query);
+
+  /// Returns null when there are no details for this address.
+  Future<Home?> findHome(Address address);
   Future<List<Home>> myHomes();
   Future<void> addHome(Home home);
   Future<List<Inspection>> myInspections();
@@ -35,6 +37,9 @@ class SampleRepository implements Repository {
       bathrooms: 2.5,
       squareFootage: 1420,
       yearBuilt: 2012,
+      ownerNames: ['Sample Owner', 'Second Owner'],
+      ownerMailingAddress: '200 Sample Creek Dr, Round Rock, TX 78664',
+      ownerOccupied: true,
     ),
     Home(
       assessorId: 'SAMPLE-3',
@@ -54,12 +59,23 @@ class SampleRepository implements Repository {
   final _inspections = <Inspection>[];
 
   @override
-  Future<List<Home>> searchHomes(String query) async {
+  Future<List<Address>> searchAddresses(String query) async {
     final text = query.trim().toLowerCase();
-    return _allHomes
-        .where((home) => home.fullAddress.toLowerCase().contains(text))
-        .toList();
+    return [
+      for (final home in _allHomes)
+        if (home.fullAddress.toLowerCase().contains(text))
+          Address(
+            street: home.addressLine1,
+            city: home.city,
+            state: home.state,
+            zipCode: home.zipCode,
+          ),
+    ];
   }
+
+  @override
+  Future<Home?> findHome(Address address) async =>
+      _allHomes.where((home) => home.fullAddress == address.full).firstOrNull;
 
   @override
   Future<List<Home>> myHomes() async => List.of(_homes);

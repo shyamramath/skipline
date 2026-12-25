@@ -23,6 +23,11 @@ void main() {
 
     final state = AppState(SampleRepository());
     await tester.pumpWidget(ANeighbourApp(state: state));
+    // Real login isn't built yet, so the button must not let anyone in
+    await tapText(tester, 'Continue with Google');
+    expect(find.textContaining('coming soon'), findsOneWidget);
+    expect(state.signedIn, isFalse);
+
     await tapText(tester, 'Try the preview');
     expect(find.text('100 Sample Oak Ln'), findsOneWidget);
 
@@ -31,6 +36,8 @@ void main() {
     await tester.pumpAndSettle();
     await tapText(tester, '200 Sample Creek Dr');
     expect(find.text('Bedrooms'), findsNothing);
+    expect(find.text('Sample Owner\nSecond Owner'), findsOneWidget);
+    expect(find.text('Mailing address'), findsOneWidget);
     await tapText(tester, 'Add to my homes');
     expect(state.homes, hasLength(2));
 

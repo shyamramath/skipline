@@ -4,6 +4,9 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
 public class HttpClient {
 
 
@@ -19,7 +22,7 @@ public class HttpClient {
      * @throws Exception
      */
     public Response fetchPropertyData(String address) throws Exception {
-        String url = apiEndpoint + address.replace(" ", "%20");
+        String url = apiEndpoint + URLEncoder.encode(address, StandardCharsets.UTF_8);
         if(true) {
             OkHttpClient client = new OkHttpClient();
             Request request = new Request.Builder()

@@ -43,6 +43,7 @@ public class SecurityConfig {
                 // Public endpoints
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers("/home/fetch/**", "/home/fetchall/**", "/home/search/**", "/home/details/**", "/home/property", "/home/dummyproperty").permitAll()
+                .requestMatchers("/address/**").permitAll()
                 .requestMatchers("/barcodes/**").permitAll()
                 .requestMatchers("/chat/**").permitAll()
                 .requestMatchers("/reviews/**").permitAll()
@@ -109,6 +110,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(Arrays.asList(
             "http://localhost:3000",
+            "http://localhost:5050", // mobile app preview in the browser
             "https://aneighbour.escuelatech.com",
             "https://www.aneighboratx.com",
             "https://aneighboratx.com"

@@ -8,6 +8,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  http: ^1.7.0
   material_ui: ^1.1.0
 
 dev_dependencies:
@@ -18,3 +19,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.jpg
+    - assets/welcome.jpg
