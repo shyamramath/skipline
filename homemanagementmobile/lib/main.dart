@@ -4,8 +4,13 @@ import 'api_repository.dart';
 import 'app_state.dart';
 import 'screens/shell.dart';
 import 'screens/sign_in.dart';
+import 'token_store.dart';
 
-void main() => runApp(ANeighbourApp(state: AppState(ApiRepository())));
+void main() {
+  final state = AppState(ApiRepository(tokens: SecureTokenStore()));
+  runApp(ANeighbourApp(state: state));
+  state.restore();
+}
 
 class ANeighbourApp extends StatelessWidget {
   const ANeighbourApp({super.key, required this.state});
@@ -16,13 +21,18 @@ class ANeighbourApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppScope(
       state: state,
-      child: MaterialApp(
-        title: 'ANeighbour',
-        debugShowCheckedModeBanner: false,
-        theme: _theme(Brightness.light),
-        darkTheme: _theme(Brightness.dark),
-        home: Builder(
-          builder: (context) => AppScope.of(context).signedIn
+      child: ListenableBuilder(
+        listenable: state,
+        builder: (context, _) => MaterialApp(
+          // Logging in or out starts afresh, closing any open screens
+          key: ValueKey(state.signedIn),
+          title: 'ANeighbour',
+          debugShowCheckedModeBanner: false,
+          theme: _theme(Brightness.light),
+          darkTheme: _theme(Brightness.dark),
+          home: state.starting
+              ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+              : state.signedIn
               ? const Shell()
               : const SignInScreen(),
         ),

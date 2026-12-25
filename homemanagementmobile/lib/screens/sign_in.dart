@@ -1,6 +1,11 @@
+import 'dart:async';
+
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../google/google_login.dart';
+import '../widgets.dart';
 
 /// Welcome image with the login: stacked on phones, side by side on wide screens.
 class SignInScreen extends StatelessWidget {
@@ -22,7 +27,7 @@ class SignInScreen extends StatelessWidget {
                   child: Center(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.all(40),
-                      child: _Login(),
+                      child: const _Login(),
                     ),
                   ),
                 ),
@@ -59,7 +64,7 @@ class SignInScreen extends StatelessWidget {
                   top: false,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                    child: _Login(),
+                    child: const _Login(),
                   ),
                 ),
               ],
@@ -86,23 +91,71 @@ class _WelcomeImage extends StatelessWidget {
   }
 }
 
-class _Login extends StatelessWidget {
-  void _googleLogin(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Google login is coming soon. Try the preview for now.',
-          ),
-        ),
+class _Login extends StatefulWidget {
+  const _Login();
+
+  @override
+  State<_Login> createState() => _LoginState();
+}
+
+class _LoginState extends State<_Login> {
+  StreamSubscription<GoogleSignInAuthenticationEvent>? _events;
+  bool? _googleReady;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _startGoogle();
+  }
+
+  @override
+  void dispose() {
+    _events?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _startGoogle() async {
+    var ready = false;
+    try {
+      await initializeGoogle();
+      if (!mounted) return;
+      _events = GoogleSignIn.instance.authenticationEvents.listen(
+        _onGoogleEvent,
+        onError: _onGoogleError,
       );
+      ready = true;
+    } catch (_) {
+      // The button says it's unavailable; the preview still works
+    }
+    if (mounted) setState(() => _googleReady = ready);
+  }
+
+  Future<void> _onGoogleEvent(GoogleSignInAuthenticationEvent event) async {
+    if (event is! GoogleSignInAuthenticationEventSignIn || _busy) return;
+    setState(() => _busy = true);
+    try {
+      final idToken = event.user.authentication.idToken;
+      if (idToken == null) throw StateError('No ID token from Google');
+      await AppScope.of(context).signIn(idToken);
+    } catch (error) {
+      if (mounted) showError(context, error);
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  void _onGoogleError(Object error) {
+    final canceled =
+        error is GoogleSignInException &&
+        error.code == GoogleSignInExceptionCode.canceled;
+    if (!canceled && mounted) showError(context, error);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
+    final notice = AppScope.of(context).notice;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 400),
       child: Column(
@@ -145,17 +198,30 @@ class _Login extends StatelessWidget {
             style: theme.textTheme.bodyLarge?.copyWith(color: muted),
           ),
           const SizedBox(height: 28),
-          FilledButton.icon(
-            onPressed: () => _googleLogin(context),
-            icon: const Icon(Icons.login),
-            label: const Text('Continue with Google'),
+          if (notice != null) ...[
+            Text(
+              notice,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+            const SizedBox(height: 12),
+          ],
+          SizedBox(
+            height: 52,
+            child: Center(
+              child: _busy || _googleReady == null
+                  ? const CircularProgressIndicator()
+                  : _googleReady!
+                  ? const GoogleButton()
+                  : const FilledButton(
+                      onPressed: null,
+                      child: Text('Google login is unavailable'),
+                    ),
+            ),
           ),
           const SizedBox(height: 12),
           OutlinedButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context).clearSnackBars();
-              AppScope.of(context).signIn();
-            },
+            onPressed: _busy ? null : AppScope.of(context).startPreview,
             child: const Text('Try the preview'),
           ),
           const SizedBox(height: 12),

@@ -124,7 +124,7 @@ function PropertyContent() {
 
         if (assessorId) {
           // Fetch by assessorId from inventory
-          response = await fetch(
+          response = await apiFetch(
             `${API_BASE_URL}/api/home/details/${encodeURIComponent(assessorId)}`
           );
         } else if (hasSearchedAddress) {

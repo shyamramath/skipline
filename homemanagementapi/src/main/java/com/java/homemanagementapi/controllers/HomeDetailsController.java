@@ -77,8 +77,10 @@ public class HomeDetailsController {
     }
 
     @GetMapping(UrlConstants.DETAILS_PATH + "/{assessorId}")
-    public ResponseEntity<Home> getHomeDetails(@PathVariable String assessorId) {
-        return homeRepository.findByAssessorID(assessorId)
+    public ResponseEntity<Home> getHomeDetails(@AuthenticationPrincipal OAuth2User principal,
+                                               @PathVariable String assessorId) {
+        // Someone else's home looks the same as one that does not exist
+        return homeRepository.findByAssessorIDAndUserEmail(assessorId, principal.getAttribute("email"))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -304,11 +306,6 @@ public class HomeDetailsController {
         } catch (Exception e) {
             log.error("Failed to send WhatsApp notification: {}", e.getMessage(), e);
         }
-    }
-
-    @GetMapping("/fetchall")
-    public List<Home> fetchHomes() {
-        return homeRepository.findAll();
     }
 
     @GetMapping("/myhomes")

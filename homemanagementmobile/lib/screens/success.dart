@@ -38,7 +38,7 @@ class SuccessScreen extends StatelessWidget {
                 DetailRow(
                   icon: Icons.home_outlined,
                   label: 'Property',
-                  value: inspection.home.fullAddress,
+                  value: inspection.address,
                 ),
                 DetailRow(
                   icon: Icons.calendar_today_outlined,

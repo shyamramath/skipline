@@ -1,5 +1,6 @@
 package com.java.homemanagementapi.config;
 
+import com.java.homemanagementapi.service.MobileAuthService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -11,6 +12,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -28,8 +30,10 @@ public class SecurityConfig {
     private String frontendUrl;
 
     private final OAuth2SuccessHandler oAuth2SuccessHandler;
+    private final MobileAuthService mobileAuthService;
 
-    public SecurityConfig(OAuth2SuccessHandler oAuth2SuccessHandler) {
+    public SecurityConfig(OAuth2SuccessHandler oAuth2SuccessHandler, MobileAuthService mobileAuthService) {
+        this.mobileAuthService = mobileAuthService;
         this.oAuth2SuccessHandler = oAuth2SuccessHandler;
     }
 
@@ -39,10 +43,11 @@ public class SecurityConfig {
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
+            .addFilterBefore(new MobileTokenFilter(mobileAuthService), AnonymousAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
                 // Public endpoints
                 .requestMatchers("/auth/**").permitAll()
-                .requestMatchers("/home/fetch/**", "/home/fetchall/**", "/home/search/**", "/home/details/**", "/home/property", "/home/dummyproperty").permitAll()
+                .requestMatchers("/home/fetch/**", "/home/search/**", "/home/property", "/home/dummyproperty").permitAll()
                 .requestMatchers("/address/**").permitAll()
                 .requestMatchers("/barcodes/**").permitAll()
                 .requestMatchers("/chat/**").permitAll()

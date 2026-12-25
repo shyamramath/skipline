@@ -1,5 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'repository.dart';
+
+void showError(BuildContext context, Object error) {
+  ScaffoldMessenger.of(context)
+    ..clearSnackBars()
+    ..showSnackBar(SnackBar(content: Text(errorText(error))));
+}
+
 /// Scrolling page body, kept to a readable width on tablets and in a browser.
 class PageBody extends StatelessWidget {
   const PageBody({super.key, required this.children});

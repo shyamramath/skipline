@@ -31,10 +31,7 @@ class _ShellState extends State<Shell> {
           IconButton(
             tooltip: 'Sign out',
             icon: const Icon(Icons.logout),
-            onPressed: () {
-              Navigator.of(context).popUntil((route) => route.isFirst);
-              AppScope.of(context).signOut();
-            },
+            onPressed: AppScope.of(context).signOut,
           ),
         ],
       ),

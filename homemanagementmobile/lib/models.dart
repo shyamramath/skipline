@@ -14,6 +14,7 @@ class Home {
     this.ownerNames = const [],
     this.ownerMailingAddress,
     this.ownerOccupied,
+    this.json = const {},
   });
 
   factory Home.fromJson(Map<String, dynamic> json) {
@@ -38,9 +39,14 @@ class Home {
       bathrooms: (json['bathrooms'] as num?)?.toDouble(),
       squareFootage: (json['squareFootage'] as num?)?.toInt(),
       yearBuilt: (json['yearBuilt'] as num?)?.toInt(),
-      ownerNames: [...?(owner['names'] as List?)?.whereType<String>()],
+      // Search results list every owner; saved homes keep only the first
+      ownerNames: [
+        ...(owner['names'] as List? ?? [owner['ownerName']])
+            .whereType<String>(),
+      ],
       ownerMailingAddress: mailing?['formattedAddress'] as String?,
       ownerOccupied: json['ownerOccupied'] as bool?,
+      json: json,
     );
   }
 
@@ -58,28 +64,38 @@ class Home {
   final String? ownerMailingAddress;
   final bool? ownerOccupied;
 
+  /// Everything the backend sent, so that saving a home keeps the details
+  /// this app doesn't show, such as tax history.
+  final Map<String, dynamic> json;
+
   String get cityLine => '$city, $state $zipCode';
   String get fullAddress => '$addressLine1, $cityLine';
 }
 
 enum InspectionType {
-  general('General'),
-  roof('Roof'),
-  hvac('HVAC'),
-  plumbing('Plumbing'),
-  electrical('Electrical'),
-  pestControl('Pest Control');
+  general('general', 'General'),
+  roof('roof', 'Roof'),
+  hvac('hvac', 'HVAC'),
+  plumbing('plumbing', 'Plumbing'),
+  electrical('electrical', 'Electrical'),
+  pestControl('pest-control', 'Pest Control');
 
-  const InspectionType(this.label);
+  const InspectionType(this.id, this.label);
+
+  /// The value the backend uses
+  final String id;
   final String label;
 }
 
 enum InspectionStatus {
-  scheduled('Scheduled'),
-  inProgress('In Progress'),
-  completed('Completed');
+  scheduled('SCHEDULED', 'Scheduled'),
+  inProgress('IN-PROGRESS', 'In Progress'),
+  completed('COMPLETED', 'Completed');
 
-  const InspectionStatus(this.label);
+  const InspectionStatus(this.id, this.label);
+
+  /// The value the backend uses
+  final String id;
   final String label;
 }
 
@@ -92,7 +108,8 @@ const timeSlots = [
 
 class Inspection {
   const Inspection({
-    required this.home,
+    required this.assessorId,
+    required this.address,
     required this.types,
     required this.date,
     required this.timeSlot,
@@ -100,7 +117,26 @@ class Inspection {
     this.status = InspectionStatus.scheduled,
   });
 
-  final Home home;
+  factory Inspection.fromJson(Map<String, dynamic> json) {
+    final types = (json['inspectionTypes'] as String? ?? '').split(',');
+    return Inspection(
+      assessorId: json['assessorId'] as String? ?? '',
+      address: json['propertyAddress'] as String? ?? '',
+      types: InspectionType.values
+          .where((type) => types.contains(type.id))
+          .toSet(),
+      date: DateTime.parse(json['scheduledDate'] as String),
+      timeSlot: json['timeSlot'] as String? ?? '',
+      notes: json['notes'] as String? ?? '',
+      status: InspectionStatus.values.firstWhere(
+        (status) => status.id == json['status'],
+        orElse: () => InspectionStatus.scheduled,
+      ),
+    );
+  }
+
+  final String assessorId;
+  final String address;
   final Set<InspectionType> types;
   final DateTime date;
   final String timeSlot;
@@ -111,6 +147,15 @@ class Inspection {
       .where(types.contains)
       .map((type) => type.label)
       .join(', ');
+
+  /// What the backend expects when booking
+  Map<String, dynamic> toRequest() => {
+    'assessorId': assessorId,
+    'inspectionTypes': [for (final type in types) type.id],
+    'date': date.toIso8601String().substring(0, 10),
+    'time': timeSlot,
+    'notes': notes,
+  };
 }
 
 /// A suggested address, before we know anything about the home.

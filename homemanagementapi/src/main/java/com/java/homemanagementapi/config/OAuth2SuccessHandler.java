@@ -1,7 +1,6 @@
 package com.java.homemanagementapi.config;
 
-import com.java.homemanagementapi.model.User;
-import com.java.homemanagementapi.repository.UserRepository;
+import com.java.homemanagementapi.service.UserAccountService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -21,10 +20,10 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     @Value("${app.frontend.url}")
     private String frontendUrl;
 
-    private final UserRepository userRepository;
+    private final UserAccountService accounts;
 
-    public OAuth2SuccessHandler(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public OAuth2SuccessHandler(UserAccountService accounts) {
+        this.accounts = accounts;
     }
 
     @Override
@@ -33,16 +32,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
         OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
 
-        // Print user details for debugging
-        System.out.println("============ GOOGLE USER DETAILS ============");
-        oAuth2User.getAttributes().forEach((key, value) ->
-            System.out.println(key + ": " + value)
-        );
-        System.out.println("==============================================");
-
-        // Save or update user in database
-        User user = saveOrUpdateUser(oAuth2User);
-        System.out.println("User saved/updated with ID: " + user.getId());
+        accounts.saveGoogleUser(oAuth2User.getAttributes());
 
         String email = oAuth2User.getAttribute("email");
         String name = oAuth2User.getAttribute("name");
@@ -57,29 +47,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
             encode(picture)
         );
 
-        System.out.println("Redirecting to: " + redirectUrl);
-
         getRedirectStrategy().sendRedirect(request, response, redirectUrl);
-    }
-
-    private User saveOrUpdateUser(OAuth2User oAuth2User) {
-        String googleId = oAuth2User.getAttribute("sub");
-
-        // Check if user already exists
-        User user = userRepository.findByGoogleId(googleId)
-            .orElseGet(User::new);
-
-        // Update user details
-        user.setGoogleId(googleId);
-        user.setEmail(oAuth2User.getAttribute("email"));
-        user.setName(oAuth2User.getAttribute("name"));
-        user.setGivenName(oAuth2User.getAttribute("given_name"));
-        user.setFamilyName(oAuth2User.getAttribute("family_name"));
-        user.setPicture(oAuth2User.getAttribute("picture"));
-        user.setEmailVerified(oAuth2User.getAttribute("email_verified"));
-        user.setLocale(oAuth2User.getAttribute("locale"));
-
-        return userRepository.save(user);
     }
 
     private String encode(String value) {

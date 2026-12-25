@@ -9,13 +9,31 @@ void openHome(BuildContext context, Home home) => Navigator.of(
   context,
 ).push(MaterialPageRoute<void>(builder: (_) => HomeDetailsScreen(home: home)));
 
-class HomeDetailsScreen extends StatelessWidget {
+class HomeDetailsScreen extends StatefulWidget {
   const HomeDetailsScreen({super.key, required this.home});
 
   final Home home;
 
   @override
+  State<HomeDetailsScreen> createState() => _HomeDetailsScreenState();
+}
+
+class _HomeDetailsScreenState extends State<HomeDetailsScreen> {
+  bool _adding = false;
+
+  Future<void> _add() async {
+    setState(() => _adding = true);
+    try {
+      await AppScope.of(context).addHome(widget.home);
+    } catch (error) {
+      if (mounted) showError(context, error);
+    }
+    if (mounted) setState(() => _adding = false);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final home = widget.home;
     final state = AppScope.of(context);
     final theme = Theme.of(context);
     final bathrooms = home.bathrooms;
@@ -80,9 +98,9 @@ class HomeDetailsScreen extends StatelessWidget {
             )
           else
             FilledButton.icon(
-              onPressed: () => state.addHome(home),
+              onPressed: _adding ? null : _add,
               icon: const Icon(Icons.add_home_outlined),
-              label: const Text('Add to my homes'),
+              label: Text(_adding ? 'Adding...' : 'Add to my homes'),
             ),
         ],
       ),

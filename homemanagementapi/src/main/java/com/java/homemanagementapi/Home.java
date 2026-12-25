@@ -1,5 +1,6 @@
 package com.java.homemanagementapi;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.java.homemanagementapi.model.Features;
 import com.java.homemanagementapi.model.Owner;
@@ -25,6 +26,7 @@ public class Home {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_email", referencedColumnName = "email")
+    @JsonIgnore // personal details, and never to be set by the caller
     private User user;
 
     @JsonProperty("id")

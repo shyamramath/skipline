@@ -52,10 +52,7 @@ class _InspectionCard extends StatelessWidget {
               style: theme.textTheme.labelLarge?.copyWith(color: color),
             ),
             const SizedBox(height: 6),
-            Text(
-              inspection.home.fullAddress,
-              style: theme.textTheme.titleMedium,
-            ),
+            Text(inspection.address, style: theme.textTheme.titleMedium),
             const SizedBox(height: 6),
             Text('$date\n${inspection.timeSlot}'),
             const SizedBox(height: 6),

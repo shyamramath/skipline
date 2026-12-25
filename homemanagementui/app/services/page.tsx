@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { apiFetch } from "../lib/apiFetch";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
@@ -127,7 +128,7 @@ function ServicesContent() {
 
     async function fetchPropertyAddress() {
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `${API_BASE_URL}/api/home/details/${encodeURIComponent(assessorId!)}`
         );
         if (response.ok) {

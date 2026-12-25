@@ -1,7 +1,29 @@
 import 'models.dart';
 
+/// A problem with a message that is safe to show as it is.
+class UserMessage implements Exception {
+  const UserMessage(this.text);
+
+  final String text;
+}
+
+/// The backend no longer accepts our login.
+class SessionExpired implements Exception {}
+
+String errorText(Object error) => error is UserMessage
+    ? error.text
+    : 'Something went wrong. Please try again.';
+
 /// Where the app gets its data.
 abstract class Repository {
+  /// Logs in with the token from Google.
+  Future<void> signIn(String googleIdToken);
+
+  /// Picks up the login from last time. Returns false if there isn't one.
+  Future<bool> restore();
+
+  Future<void> signOut();
+
   Future<List<Address>> searchAddresses(String query);
 
   /// Returns null when there are no details for this address.
@@ -54,6 +76,15 @@ class SampleRepository implements Repository {
       yearBuilt: 2016,
     ),
   ];
+
+  @override
+  Future<void> signIn(String googleIdToken) async {}
+
+  @override
+  Future<bool> restore() async => false;
+
+  @override
+  Future<void> signOut() async {}
 
   final _homes = <Home>[_allHomes.first];
   final _inspections = <Inspection>[];

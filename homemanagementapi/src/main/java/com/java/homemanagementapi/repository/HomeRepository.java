@@ -18,5 +18,7 @@ public interface HomeRepository extends JpaRepository<Home, Long> {
 
     Optional<Home> findByAssessorID(String assessorID);
 
+    Optional<Home> findByAssessorIDAndUserEmail(String assessorID, String email);
+
     List<Home> findByUserEmail(String email);
 }

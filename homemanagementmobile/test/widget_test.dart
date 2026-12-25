@@ -23,10 +23,9 @@ void main() {
 
     final state = AppState(SampleRepository());
     await tester.pumpWidget(ANeighbourApp(state: state));
-    // Real login isn't built yet, so the button must not let anyone in
-    await tapText(tester, 'Continue with Google');
-    expect(find.textContaining('coming soon'), findsOneWidget);
-    expect(state.signedIn, isFalse);
+    await tester.pumpAndSettle();
+    // Google's library doesn't run in tests, and mustn't block the preview
+    expect(find.text('Google login is unavailable'), findsOneWidget);
 
     await tapText(tester, 'Try the preview');
     expect(find.text('100 Sample Oak Ln'), findsOneWidget);

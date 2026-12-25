@@ -41,7 +41,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   Future<void> _submit(DateTime date, String timeSlot) async {
     setState(() => _submitting = true);
     final inspection = Inspection(
-      home: widget.home,
+      assessorId: widget.home.assessorId,
+      address: widget.home.fullAddress,
       types: {..._types},
       date: date,
       timeSlot: timeSlot,
@@ -49,14 +50,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     );
     try {
       await AppScope.of(context).schedule(inspection);
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       setState(() => _submitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Something went wrong. Please try again.'),
-        ),
-      );
+      showError(context, error);
       return;
     }
     if (!mounted) return;

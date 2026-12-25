@@ -9,20 +9,78 @@ class AppState extends ChangeNotifier {
   final Repository _repository;
 
   bool signedIn = false;
+
+  /// True until we know whether there is a login from last time.
+  bool starting = false;
+
+  /// Shown on the login screen, for example after a login has expired.
+  String? notice;
+
   List<Home> homes = const [];
   List<Inspection> inspections = const [];
 
-  Future<void> signIn() async {
-    homes = await _repository.myHomes();
-    inspections = await _repository.myInspections();
-    signedIn = true;
+  Future<void> restore() async {
+    starting = true;
+    notifyListeners();
+    try {
+      if (await _repository.restore()) await _enter();
+    } on SessionExpired {
+      await _expire();
+    } catch (error) {
+      // Keeps the saved login, because the backend may only be unreachable
+      notice = 'We couldn\'t reach ANeighbour. Please try again later.';
+    }
+    starting = false;
     notifyListeners();
   }
 
-  void signOut() {
+  Future<void> signIn(String googleIdToken) async {
+    await _repository.signIn(googleIdToken);
+    await _enter();
+    notifyListeners();
+  }
+
+  /// Looks around without an account.
+  Future<void> startPreview() async {
+    await _repository.signOut();
+    await _enter();
+    notifyListeners();
+  }
+
+  Future<void> signOut() async {
+    _leave();
+    notifyListeners();
+    await _repository.signOut();
+  }
+
+  Future<void> _enter() async {
+    homes = await _repository.myHomes();
+    inspections = await _repository.myInspections();
+    notice = null;
+    signedIn = true;
+  }
+
+  void _leave() {
     signedIn = false;
     homes = const [];
     inspections = const [];
+  }
+
+  Future<void> _expire() async {
+    _leave();
+    notice = 'Please log in again. Your session has expired.';
+    notifyListeners();
+    await _repository.signOut();
+  }
+
+  /// Returns to the login screen if the backend no longer accepts our login.
+  Future<void> _change(Future<void> Function() action) async {
+    try {
+      await action();
+    } on SessionExpired {
+      await _expire();
+      rethrow;
+    }
     notifyListeners();
   }
 
@@ -36,14 +94,20 @@ class AppState extends ChangeNotifier {
 
   Future<void> addHome(Home home) async {
     if (owns(home)) return;
-    await _repository.addHome(home);
-    homes = await _repository.myHomes();
-    notifyListeners();
+    await _change(() async {
+      await _repository.addHome(home);
+      homes = await _repository.myHomes();
+    });
   }
 
   Future<void> schedule(Inspection inspection) async {
-    await _repository.schedule(inspection);
-    inspections = await _repository.myInspections();
+    await _change(() => _repository.schedule(inspection));
+    // It's booked by now, so a failed refresh must not invite a second booking
+    try {
+      inspections = await _repository.myInspections();
+    } catch (_) {
+      inspections = [inspection, ...inspections];
+    }
     notifyListeners();
   }
 }
