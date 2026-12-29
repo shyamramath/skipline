@@ -25,7 +25,7 @@ public class ChatService {
     private static final String ANTHROPIC_VERSION = "2023-06-01";
     private static final String MODEL = "claude-haiku-4-5-20251001";
     private static final String SYSTEM_PROMPT =
-            "You are a helpful home management assistant for ANeighborATX, a home management platform. " +
+            "You are a helpful home management assistant for HandyNeighbour, a home management platform. " +
             "Help users with questions about their properties, home maintenance, inspections, neighborhood info, " +
             "real estate, and any home-related topics. Be concise, friendly, and practical.";
 

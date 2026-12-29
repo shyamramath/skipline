@@ -481,7 +481,7 @@ function LandingPage() {
               <iframe
                 className="absolute inset-0 h-full w-full"
                 src="https://www.youtube.com/embed/P7e7GMhLup0?rel=0&modestbranding=1"
-                title="ANeighbor Demo"
+                title="HandyNeighbour demo"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />

@@ -178,7 +178,7 @@ public class HomeDetailsController {
             <html>
             <body style="font-family: Arial, sans-serif;">
                 <h2 style="color: #2c3e50;">Thank You for Adding Your Home!</h2>
-                <p>Thank you for adding your home to our inventory. We're excited to have you as part of the ANeighbour community!</p>
+                <p>Thank you for adding your home to our inventory. We're excited to have you as part of the HandyNeighbour community!</p>
 
                 <h3 style="color: #34495e;">Property Details:</h3>
                 <table style="border-collapse: collapse; width: 100%%; max-width: 500px;">
@@ -214,7 +214,7 @@ public class HomeDetailsController {
                 </p>
 
                 <p style="margin-top: 20px; color: #7f8c8d; font-size: 12px;">
-                    This is an automated message from ANeighbour Home Management.
+                    This is an automated message from HandyNeighbour Home Management.
                 </p>
             </body>
             </html>
@@ -237,7 +237,7 @@ public class HomeDetailsController {
             }
         }
 
-        // Send email to ANeighbour admin
+        // Send email to HandyNeighbour admin
         try {
             emailService.sendHtmlEmailAsync(adminEmail, subject, htmlBody);
             log.info("Email notification sent to admin: {}", adminEmail);
@@ -252,7 +252,7 @@ public class HomeDetailsController {
                 : "N/A";
 
         String message = String.format(
-                "ANeighbour: New home added!\nOwner: %s\nAddress: %s\nCity: %s, %s %s",
+                "HandyNeighbour: New home added!\nOwner: %s\nAddress: %s\nCity: %s, %s %s",
                 ownerName,
                 home.getAddressLine1(),
                 home.getCity(),

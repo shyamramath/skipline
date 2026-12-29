@@ -1,9 +1,8 @@
 export const APP_CONFIG = {
-  name: "ANeighbour",
-  headerName: "HandyNeighbour",
+  name: "HandyNeighbour",
   tagline: "Your home, our priority",
   description: "Your home, our priority - professional home inspection and maintenance",
-  logo: "A",
+  logo: "H",
   foundedYear: 2019,
 } as const;
 

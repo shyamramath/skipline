@@ -1,4 +1,4 @@
-# ANeighbour mobile app
+# HandyNeighbour mobile app
 
 Flutter app for iPhone, Android and the browser. Address search and home
 details come from the Spring Boot backend. After Google login, homes and bookings

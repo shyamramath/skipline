@@ -219,7 +219,7 @@ export default function ContactPage() {
                     Facebook
                   </h3>
                   <p className="text-lg text-blue-600 dark:text-blue-400">
-                    ANeighbour
+                    HandyNeighbour
                   </p>
                   <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                     Like our page

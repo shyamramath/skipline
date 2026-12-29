@@ -175,10 +175,12 @@ class _LoginState extends State<_Login> {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
-                'ANeighbour',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
+              Flexible(
+                child: Text(
+                  'HandyNeighbour',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],

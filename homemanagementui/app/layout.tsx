@@ -25,34 +25,34 @@ export const metadata: Metadata = {
     template: `%s | ${APP_CONFIG.name}`,
   },
   description:
-    "ANeighbour offers professional home inspection, maintenance management, and property tracking services in Texas. Your trusted neighbor for every home need.",
+    "HandyNeighbour offers professional home inspection, maintenance management, and property tracking services in Texas. Your trusted neighbor for every home need.",
   metadataBase: new URL(SITE_URL),
   icons: {
-    icon: "/Aneighbour.png",
-    apple: "/Aneighbour.png",
+    icon: "/logo.png",
+    apple: "/logo.png",
   },
   openGraph: {
     type: "website",
     url: SITE_URL,
     siteName: APP_CONFIG.name,
-    title: "ANeighbour — Your Home, Our Priority",
+    title: "HandyNeighbour — Your Home, Our Priority",
     description:
-      "Professional home inspection and maintenance management in Texas. Schedule inspections, track your property, and protect your biggest investment with ANeighbour.",
+      "Professional home inspection and maintenance management in Texas. Schedule inspections, track your property, and protect your biggest investment with HandyNeighbour.",
     images: [
       {
-        url: "/Aneighbour.png",
+        url: "/social-card.png",
         width: 1200,
         height: 630,
-        alt: "ANeighbour — Your Home, Our Priority",
+        alt: "HandyNeighbour — Your Home, Our Priority",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ANeighbour — Your Home, Our Priority",
+    title: "HandyNeighbour — Your Home, Our Priority",
     description:
-      "Professional home inspection and maintenance management in Texas. Schedule inspections, track your property, and protect your biggest investment with ANeighbour.",
-    images: ["/Aneighbour.png"],
+      "Professional home inspection and maintenance management in Texas. Schedule inspections, track your property, and protect your biggest investment with HandyNeighbour.",
+    images: ["/social-card.png"],
   },
 };
 

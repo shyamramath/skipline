@@ -61,11 +61,11 @@ export default function LoginPage() {
       <div className="flex flex-1 items-center justify-center px-6 py-14">
         <div className="w-full max-w-md border border-stone-300 bg-white px-8 py-12 text-center shadow-sm sm:px-12 dark:border-zinc-700 dark:bg-zinc-900">
           <Image
-            src={`${BASE_PATH}/Aneighbour.jpeg`}
+            src={`${BASE_PATH}/logo.png`}
             alt={APP_CONFIG.name}
             width={72}
-            height={79}
-            className="mx-auto"
+            height={72}
+            className="mx-auto rounded-xl"
           />
 
           <h1 className={`${SERIF} mt-6 text-3xl text-slate-900 dark:text-zinc-100`}>Welcome</h1>

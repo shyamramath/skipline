@@ -26,7 +26,7 @@ class ANeighbourApp extends StatelessWidget {
         builder: (context, _) => MaterialApp(
           // Logging in or out starts afresh, closing any open screens
           key: ValueKey(state.signedIn),
-          title: 'ANeighbour',
+          title: 'HandyNeighbour',
           debugShowCheckedModeBanner: false,
           theme: _theme(Brightness.light),
           darkTheme: _theme(Brightness.dark),

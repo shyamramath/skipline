@@ -110,7 +110,7 @@ export default function AboutPage() {
                 <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Sathyan Meethal</h3>
                 <p className="text-sm text-blue-600 dark:text-blue-400">Co-Founder &amp; CEO</p>
                 <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                  Having spent my formative years relocating from India to Kuwait, where I resided for fourteen years, I later transitioned to the United States and gained extensive experience working with multiple companies. Throughout this journey, I contributed significantly to maintaining and repairing homes across numerous American neighborhoods. Inspired by this hands-on experience, I envisioned establishing a home maintenance management company—thus giving rise to the name &quot;ANEIGHBOR,&quot; reflecting trust, reliability, and community connection.
+                  Having spent my formative years relocating from India to Kuwait, where I resided for fourteen years, I later transitioned to the United States and gained extensive experience working with multiple companies. Throughout this journey, I contributed significantly to maintaining and repairing homes across numerous American neighborhoods. Inspired by this hands-on experience, I envisioned establishing a home maintenance management company—thus giving rise to the name &quot;HandyNeighbour,&quot; reflecting trust, reliability, and community connection.
                 </p>
               </div>
             </div>
@@ -124,7 +124,7 @@ export default function AboutPage() {
                 <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Jenna Hill</h3>
                 <p className="text-sm text-blue-600 dark:text-blue-400">Lead Technology Officer</p>
                 <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                  Lisa architected the ANeighbour digital platform from scratch, transforming how homeowners track, manage, and protect their properties. Her work on QR-code property management, real-time inspection scheduling, and smart report generation has reduced report delivery time by 60% while significantly improving accuracy and detail — giving homeowners the clarity they need, faster.
+                  Lisa architected the HandyNeighbour digital platform from scratch, transforming how homeowners track, manage, and protect their properties. Her work on QR-code property management, real-time inspection scheduling, and smart report generation has reduced report delivery time by 60% while significantly improving accuracy and detail — giving homeowners the clarity they need, faster.
                 </p>
               </div>
             </div>
@@ -162,13 +162,13 @@ export default function AboutPage() {
                 year: "2021",
                 title: "The Vision Takes Shape",
                 description:
-                  "Inspired by his journey and the trust built with homeowners along the way, Sathyan conceived ANEIGHBOR—a company rooted in reliability, care, and community connection.",
+                  "Inspired by his journey and the trust built with homeowners along the way, Sathyan conceived HandyNeighbour—a company rooted in reliability, care, and community connection.",
               },
               {
                 year: "2023",
-                title: "ANEIGHBOR is Born",
+                title: "HandyNeighbour is Born",
                 description:
-                  "ANEIGHBOR was officially founded in Texas, offering home inspection and maintenance management services built on the values of trust and neighborly care.",
+                  "HandyNeighbour was officially founded in Texas, offering home inspection and maintenance management services built on the values of trust and neighborly care.",
               },
               {
                 year: "2024",

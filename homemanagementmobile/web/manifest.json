@@ -1,11 +1,11 @@
 {
-    "name": "aneighbour",
-    "short_name": "aneighbour",
+    "name": "HandyNeighbour",
+    "short_name": "HandyNeighbour",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "ANeighbour: home inspections and maintenance",
+    "background_color": "#083E22",
+    "theme_color": "#083E22",
+    "description": "HandyNeighbour: home inspections and maintenance",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,5 +1,5 @@
 name: aneighbour
-description: "ANeighbour: home inspections and maintenance"
+description: "HandyNeighbour: home inspections and maintenance"
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 

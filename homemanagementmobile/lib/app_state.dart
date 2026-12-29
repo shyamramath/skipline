@@ -28,7 +28,7 @@ class AppState extends ChangeNotifier {
       await _expire();
     } catch (error) {
       // Keeps the saved login, because the backend may only be unreachable
-      notice = 'We couldn\'t reach ANeighbour. Please try again later.';
+      notice = 'We couldn\'t reach HandyNeighbour. Please try again later.';
     }
     starting = false;
     notifyListeners();

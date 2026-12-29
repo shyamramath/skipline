@@ -48,16 +48,16 @@ public class InspectionNotificationService {
         String address = text(inspection.getPropertyAddress());
 
         sendEmail(user.getEmail(), "Your inspection is scheduled - " + date,
-                emailBody("Your inspection is scheduled", "Thank you for booking with ANeighbour.",
+                emailBody("Your inspection is scheduled", "Thank you for booking with HandyNeighbour.",
                         inspection, date, null));
         sendEmail(adminEmail, "New inspection scheduled - " + date,
                 emailBody("New inspection scheduled", "A customer has booked an inspection.",
                         inspection, date, user));
 
         sendSms(user.getPhoneNumber(), String.format(
-                "ANeighbour: Your inspection is scheduled for %s, %s at %s.", date, time, address));
+                "HandyNeighbour: Your inspection is scheduled for %s, %s at %s.", date, time, address));
         sendSms(adminPhone, String.format(
-                "ANeighbour: New inspection booked by %s for %s, %s at %s.",
+                "HandyNeighbour: New inspection booked by %s for %s, %s at %s.",
                 text(user.getName()), date, time, address));
     }
 
@@ -163,7 +163,7 @@ public class InspectionNotificationService {
                     <p style="margin-top: 20px;">Questions or changes? Contact us at
                         <a href="mailto:aneighbouratx@gmail.com">aneighbouratx@gmail.com</a>.</p>
                     <p style="margin-top: 20px; color: #7f8c8d; font-size: 12px;">
-                        This is an automated message from ANeighbour Home Management.</p>
+                        This is an automated message from HandyNeighbour Home Management.</p>
                 </body>
                 </html>
                 """.formatted(heading, intro, rows);

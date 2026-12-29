@@ -41,7 +41,7 @@ class InspectionNotificationServiceTest {
         assertTrue(body.getValue().contains("&lt;b&gt;Gate code&lt;/b&gt;"));
         verify(email).sendHtmlEmail(eq("admin@example.com"), anyString(), contains("Pat Doe"));
         verify(sms).sendSms("15125550100",
-                "ANeighbour: Your inspection is scheduled for Tue, Jan 5, 2027, 9:00 AM - 12:00 PM at 1 Main St, Austin, TX 78701.");
+                "HandyNeighbour: Your inspection is scheduled for Tue, Jan 5, 2027, 9:00 AM - 12:00 PM at 1 Main St, Austin, TX 78701.");
         verify(sms).sendSms(eq("15125550199"), contains("Pat Doe"));
     }
 
