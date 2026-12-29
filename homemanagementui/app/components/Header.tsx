@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
-import { APP_CONFIG } from "../config/app.config";
+import { APP_CONFIG, SHOW_REVIEWS } from "../config/app.config";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -13,7 +13,7 @@ const navLinks = [
   { href: "/inventory", label: "Inventory" },
   { href: "/schedule-inspection", label: "Schedule", authRequired: true },
   // { href: "/subscription", label: "Pricing" },
-  { href: "/reviews", label: "Reviews" },
+  ...(SHOW_REVIEWS ? [{ href: "/reviews", label: "Reviews" }] : []),
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

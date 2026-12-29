@@ -5,3 +5,6 @@ export const APP_CONFIG = {
   logo: "A",
   foundedYear: 2019,
 } as const;
+
+// Hidden until Google reviews load again: set to true to bring back the menu link and page
+export const SHOW_REVIEWS: boolean = false;
