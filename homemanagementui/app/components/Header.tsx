@@ -30,13 +30,13 @@ export default function Header() {
           <Link href="/" className="flex items-center gap-2">
             <Image
               src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/Aneighbour.jpeg`}
-              alt={APP_CONFIG.name}
+              alt={APP_CONFIG.headerName}
               width={32}
               height={32}
               className="rounded-lg"
             />
             <span className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-              {APP_CONFIG.name}
+              {APP_CONFIG.headerName}
             </span>
           </Link>
 
