@@ -106,6 +106,20 @@ const timeSlots = [
   '6:00 PM – 8:00 PM',
 ];
 
+const _slotStartHours = [9, 12, 15, 18];
+
+/// The arrival windows on [date] that haven't started yet.
+List<String> openTimeSlots(DateTime date, DateTime now) => [
+  for (final (index, slot) in timeSlots.indexed)
+    if (DateTime(
+      date.year,
+      date.month,
+      date.day,
+      _slotStartHours[index],
+    ).isAfter(now))
+      slot,
+];
+
 class Inspection {
   const Inspection({
     required this.assessorId,

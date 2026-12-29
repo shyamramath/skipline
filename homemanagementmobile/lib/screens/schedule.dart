@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../models.dart';
+import '../repository.dart';
 import '../widgets.dart';
 import 'success.dart';
 
@@ -28,17 +29,40 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   }
 
   Future<void> _pickDate() async {
-    final today = DateUtils.dateOnly(DateTime.now());
+    final now = DateTime.now();
+    final today = DateUtils.dateOnly(now);
+    // Late in the day there is nothing left to book until tomorrow
+    final first = openTimeSlots(today, now).isEmpty
+        ? DateUtils.addDaysToDate(today, 1)
+        : today;
+    final chosen = _date;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _date ?? today,
-      firstDate: today,
+      initialDate: chosen == null || chosen.isBefore(first) ? first : chosen,
+      firstDate: first,
       lastDate: DateUtils.addMonthsToMonthDate(today, 12),
     );
-    if (picked != null && mounted) setState(() => _date = picked);
+    if (picked == null || !mounted) return;
+    setState(() {
+      _date = picked;
+      if (!openTimeSlots(picked, DateTime.now()).contains(_timeSlot)) {
+        _timeSlot = null;
+      }
+    });
   }
 
   Future<void> _submit(DateTime date, String timeSlot) async {
+    // The window may have started while this screen was open
+    if (!openTimeSlots(date, DateTime.now()).contains(timeSlot)) {
+      setState(() => _timeSlot = null);
+      showError(
+        context,
+        const UserMessage(
+          'That arrival window has already started. Please choose another.',
+        ),
+      );
+      return;
+    }
     setState(() => _submitting = true);
     final inspection = Inspection(
       assessorId: widget.home.assessorId,
@@ -70,6 +94,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   Widget build(BuildContext context) {
     final date = _date;
     final timeSlot = _timeSlot;
+    final openSlots = date == null
+        ? timeSlots
+        : openTimeSlots(date, DateTime.now());
     final ready =
         date != null && timeSlot != null && _types.isNotEmpty && !_submitting;
 
@@ -118,7 +145,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 ChoiceChip(
                   label: Text(slot),
                   selected: slot == timeSlot,
-                  onSelected: (_) => setState(() => _timeSlot = slot),
+                  onSelected: openSlots.contains(slot)
+                      ? (_) => setState(() => _timeSlot = slot)
+                      : null,
                 ),
             ],
           ),

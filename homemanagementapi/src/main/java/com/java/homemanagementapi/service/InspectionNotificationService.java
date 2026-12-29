@@ -13,10 +13,11 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-/** Emails and texts the customer and the admin when an inspection is scheduled. */
+/** Tells the customer and the admin about scheduled inspections, and the admin about deleted accounts. */
 @Service
 public class InspectionNotificationService {
 
@@ -58,6 +59,33 @@ public class InspectionNotificationService {
         sendSms(adminPhone, String.format(
                 "ANeighbour: New inspection booked by %s for %s, %s at %s.",
                 text(user.getName()), date, time, address));
+    }
+
+    /** Lists the visits to call off, but not who the customer was, as they asked to be forgotten. */
+    @Async
+    public void sendAccountDeleted(List<Inspection> cancelled) {
+        StringBuilder visits = new StringBuilder();
+        for (Inspection inspection : cancelled) {
+            StringBuilder rows = new StringBuilder();
+            row(rows, "Property", inspection.getPropertyAddress());
+            row(rows, "Date", formatDate(inspection.getScheduledDate()));
+            row(rows, "Time", inspection.getTimeSlot());
+            row(rows, "Inspection", formatTypes(inspection.getInspectionTypes()));
+            visits.append("<table style=\"border-collapse: collapse; width: 100%; max-width: 500px; ")
+                    .append("margin-bottom: 16px;\">").append(rows).append("</table>");
+        }
+        String summary = cancelled.isEmpty()
+                ? "They had no upcoming inspections, so there is nothing to do."
+                : "These upcoming inspections were cancelled. Please don't send anyone:";
+        sendEmail(adminEmail, "Account deleted - inspections cancelled: " + cancelled.size(), """
+                <html>
+                <body style="font-family: Arial, sans-serif;">
+                    <h2 style="color: #2c3e50;">A customer deleted their account</h2>
+                    <p>%s</p>
+                    %s
+                </body>
+                </html>
+                """.formatted(summary, visits));
     }
 
     private void sendEmail(String to, String subject, String body) {

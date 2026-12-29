@@ -45,6 +45,10 @@ void main() {
     expect(state.inspections, isEmpty, reason: 'date and time are required');
 
     await tapText(tester, 'Select a date');
+    // Next month, so the test passes at any time of day
+    await tester.tap(find.byTooltip('Next month'));
+    await tester.pumpAndSettle();
+    await tapText(tester, '15');
     await tapText(tester, 'OK');
     await tapText(tester, '9:00 AM – 12:00 PM');
     await tapText(tester, 'Roof');
@@ -59,8 +63,10 @@ void main() {
     expect(find.text('Scheduled'), findsOneWidget);
     expect(state.inspections, hasLength(1));
 
-    await tester.tap(find.byTooltip('Sign out'));
+    await tester.tap(find.byTooltip('Account'));
     await tester.pumpAndSettle();
+    expect(find.text('Delete account'), findsNothing);
+    await tapText(tester, 'Sign out');
     expect(find.text('Try the preview'), findsOneWidget);
   });
 }

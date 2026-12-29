@@ -53,6 +53,14 @@ class AppState extends ChangeNotifier {
     await _repository.signOut();
   }
 
+  bool get hasAccount => _repository.hasAccount;
+
+  Future<void> deleteAccount() => _change(() async {
+    await _repository.deleteAccount();
+    _leave();
+    notice = 'Your account has been deleted.';
+  });
+
   Future<void> _enter() async {
     homes = await _repository.myHomes();
     inspections = await _repository.myInspections();

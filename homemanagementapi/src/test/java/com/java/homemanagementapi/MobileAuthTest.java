@@ -1,6 +1,7 @@
 package com.java.homemanagementapi;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.java.homemanagementapi.model.Inspection;
 import com.java.homemanagementapi.model.MobileSession;
 import com.java.homemanagementapi.model.User;
 import com.java.homemanagementapi.repository.HomeRepository;
@@ -27,10 +28,12 @@ import org.springframework.web.context.WebApplicationContext;
 
 import jakarta.servlet.Filter;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -190,6 +193,79 @@ class MobileAuthTest {
         assertEquals(0, inspections.count());
         book("MINE", token).andExpect(status().isOk());
         assertEquals(1, inspections.count());
+    }
+
+    private Long saveInspection(User user, Home home, LocalDate date, String status) {
+        Inspection inspection = new Inspection();
+        inspection.setUser(user);
+        inspection.setHome(home);
+        inspection.setPropertyAddress("1 Main St");
+        inspection.setScheduledDate(date.toString());
+        inspection.setStatus(status);
+        inspection.setNotes("Call Pat on 512 555 0100");
+        return inspections.save(inspection).getId();
+    }
+
+    private ResultActions deleteAccount(String token) throws Exception {
+        return mvc.perform(delete("/user").accept(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + token));
+    }
+
+    @Test
+    void deletingAnAccountKeepsOnlyAnonymousInspections() throws Exception {
+        String token = signInForToken();
+        String otherPhone = signInForToken();
+        User pat = users.findByEmail("pat@example.com").orElseThrow();
+        User other = new User();
+        other.setEmail("other@example.com");
+        other.setGoogleId("google-2");
+        other = users.save(other);
+        saveHome("MINE", pat);
+        saveHome("THEIRS", other);
+        Home mine = homes.findByAssessorID("MINE").orElseThrow();
+        Home theirs = homes.findByAssessorID("THEIRS").orElseThrow();
+        LocalDate soon = LocalDate.now().plusDays(7);
+        Long upcoming = saveInspection(pat, mine, soon, "SCHEDULED");
+        Long past = saveInspection(pat, mine, soon.minusDays(30), "COMPLETED");
+        Long missed = saveInspection(pat, mine, soon.minusDays(30), "SCHEDULED");
+        Long theirVisit = saveInspection(other, theirs, soon, "SCHEDULED");
+        Long theirVisitToMine = saveInspection(other, mine, soon, "SCHEDULED");
+
+        deleteAccount("made-up").andExpect(status().isUnauthorized());
+        assertEquals(2, users.count());
+        deleteAccount(token).andExpect(status().isNoContent());
+
+        assertTrue(users.findByEmail("pat@example.com").isEmpty());
+        assertEquals(List.of("THEIRS"), homes.findAll().stream().map(Home::getAssessorID).toList());
+        assertEquals(0, sessions.count());
+        myHomes(otherPhone).andExpect(status().isUnauthorized());
+
+        assertEquals("CANCELLED", inspections.findById(upcoming).orElseThrow().getStatus());
+        assertEquals("COMPLETED", inspections.findById(past).orElseThrow().getStatus());
+        assertEquals("SCHEDULED", inspections.findById(missed).orElseThrow().getStatus());
+        for (Long id : List.of(upcoming, past, missed)) {
+            Inspection kept = inspections.findById(id).orElseThrow();
+            assertNull(kept.getUser());
+            assertNull(kept.getHome());
+            assertNull(kept.getNotes());
+            assertEquals("1 Main St", kept.getPropertyAddress());
+        }
+
+        // Nobody else's visits change, except that a deleted home is unlinked
+        assertEquals(2, inspections.findByUserEmailOrderByCreatedAtDesc("other@example.com").size());
+        assertNotNull(inspections.findById(theirVisit).orElseThrow().getHome());
+        assertNull(inspections.findById(theirVisitToMine).orElseThrow().getHome());
+        assertEquals("SCHEDULED", inspections.findById(theirVisitToMine).orElseThrow().getStatus());
+
+        verify(emailService, timeout(5000)).sendHtmlEmail(anyString(), contains("cancelled: 1"),
+                argThat((String body) -> body.contains("1 Main St") && !body.contains("Pat")));
+    }
+
+    @Test
+    void canSignUpAgainAfterDeleting() throws Exception {
+        deleteAccount(signInForToken()).andExpect(status().isNoContent());
+        myHomes(signInForToken()).andExpect(status().isOk()).andExpect(content().json("[]"));
+        assertEquals(1, users.count());
     }
 
     @Test

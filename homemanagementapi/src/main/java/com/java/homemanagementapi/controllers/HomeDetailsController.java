@@ -139,9 +139,11 @@ public class HomeDetailsController {
         // Link home to authenticated user
         String userEmail = principal.getAttribute("email");
         User user = userRepository.findByEmail(userEmail).orElse(null);
-        if (user != null) {
-            home.setUser(user);
+        if (user == null) {
+            // Still logged in on the website, but the account has been deleted
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User not found");
         }
+        home.setUser(user);
 
         boolean exists = homeRepository.findByAssessorID(home.getAssessorID().trim()).isPresent();
 

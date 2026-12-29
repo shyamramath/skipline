@@ -24,6 +24,12 @@ abstract class Repository {
 
   Future<void> signOut();
 
+  /// False in the preview, where there is no account to delete.
+  bool get hasAccount;
+
+  /// Permanently deletes the account and logs out.
+  Future<void> deleteAccount();
+
   Future<List<Address>> searchAddresses(String query);
 
   /// Returns null when there are no details for this address.
@@ -85,6 +91,12 @@ class SampleRepository implements Repository {
 
   @override
   Future<void> signOut() async {}
+
+  @override
+  bool get hasAccount => false;
+
+  @override
+  Future<void> deleteAccount() async {}
 
   final _homes = <Home>[_allHomes.first];
   final _inspections = <Inspection>[];

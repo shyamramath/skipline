@@ -1,6 +1,7 @@
 package com.java.homemanagementapi.repository;
 
 import com.java.homemanagementapi.model.MobileSession;
+import com.java.homemanagementapi.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,6 +14,9 @@ public interface MobileSessionRepository extends JpaRepository<MobileSession, Lo
 
     @Transactional
     void deleteByTokenHash(String tokenHash);
+
+    @Transactional
+    void deleteByUser(User user);
 
     @Transactional
     void deleteByExpiresAtBefore(Instant time);

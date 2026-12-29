@@ -58,6 +58,20 @@ class ApiRepository extends SampleRepository {
   }
 
   @override
+  bool get hasAccount => _token != null;
+
+  @override
+  Future<void> deleteAccount() async {
+    final response = await _client
+        .delete(Uri.parse('$baseUrl/user'), headers: _headers)
+        .timeout(_timeout);
+    if (response.statusCode != 204) _check(response);
+    // The backend has already ended every login of this account
+    _token = null;
+    await tokens.clear();
+  }
+
+  @override
   Future<List<Address>> searchAddresses(String query) async {
     final response = await _get('/address/suggestions', {
       'search': query.trim(),

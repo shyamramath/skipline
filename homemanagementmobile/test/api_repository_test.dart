@@ -153,6 +153,7 @@ void main() {
           ],
         ),
         '/home/save': (200, 'saved'),
+        '/user': (204, ''),
         '/inspection/schedule': (200, 'scheduled'),
       };
       state = AppState(
@@ -233,6 +234,24 @@ void main() {
       expect(state.signedIn, isFalse);
       expect(state.notice, contains('log in again'));
       expect(tokens.token, isNull);
+    });
+
+    test('deletes the account, and stays logged in if that fails', () async {
+      await state.signIn('google-token');
+      expect(state.hasAccount, isTrue);
+      answers['/user'] = (500, '');
+      await expectLater(state.deleteAccount(), throwsException);
+      expect(state.signedIn, isTrue);
+      expect(tokens.token, 'our-token');
+
+      answers['/user'] = (204, '');
+      await state.deleteAccount();
+      expect(requests.last.method, 'DELETE');
+      expect(requests.last.headers['Authorization'], 'Bearer our-token');
+      expect(tokens.token, isNull);
+      expect(state.signedIn, isFalse);
+      expect(state.hasAccount, isFalse);
+      expect(state.homes, isEmpty);
     });
 
     test('stays logged in after a restart, even if offline once', () async {

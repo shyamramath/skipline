@@ -11,5 +11,7 @@ public interface InspectionRepository extends JpaRepository<Inspection, Long> {
 
     List<Inspection> findByUserEmailOrderByCreatedAtDesc(String email);
 
+    List<Inspection> findByHomeUserEmail(String email);
+
     List<Inspection> findByHomeAssessorIDOrderByCreatedAtDesc(String assessorId);
 }

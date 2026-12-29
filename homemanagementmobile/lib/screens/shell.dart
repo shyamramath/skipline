@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../widgets.dart';
+import 'delete_account.dart';
 import 'home_details.dart';
 import 'inspections.dart';
 import 'search.dart';
@@ -23,15 +24,32 @@ class _ShellState extends State<Shell> {
 
   @override
   Widget build(BuildContext context) {
+    final state = AppScope.of(context);
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: Text(const ['My Homes', 'Find a Home', 'Inspections'][_tab]),
         actions: [
-          IconButton(
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout),
-            onPressed: AppScope.of(context).signOut,
+          PopupMenuButton<VoidCallback>(
+            tooltip: 'Account',
+            icon: const Icon(Icons.account_circle_outlined),
+            onSelected: (action) => action(),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: state.signOut,
+                child: const Text('Sign out'),
+              ),
+              if (state.hasAccount)
+                PopupMenuItem(
+                  value: () => confirmDeleteAccount(context),
+                  child: Text(
+                    'Delete account',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
