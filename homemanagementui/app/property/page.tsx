@@ -504,7 +504,7 @@ function PropertyContent() {
                   >
                     <span className="font-medium text-zinc-900 dark:text-zinc-100">{tax.year}</span>
                     <span className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
-                      ${tax.total.toLocaleString()}
+                      ${tax.total?.toLocaleString() ?? "N/A"}
                     </span>
                   </div>
                 ))}

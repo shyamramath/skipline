@@ -7,6 +7,7 @@ import com.java.homemanagementapi.model.Owner;
 import com.java.homemanagementapi.model.PropertyTax;
 import com.java.homemanagementapi.model.TaxAssessment;
 import com.java.homemanagementapi.model.User;
+import com.java.homemanagementapi.model.YearlyJsonConverter;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -101,26 +102,17 @@ public class Home {
     @JsonProperty("features")
     private Features features;
 
-    @Transient
+    @Column(name = "tax_assessments", columnDefinition = "text")
+    @Convert(converter = YearlyJsonConverter.TaxAssessmentsConverter.class)
     @JsonProperty("taxAssessments")
     private Map<String, TaxAssessment> taxAssessments;
 
-    @Transient
+    @Column(name = "property_taxes", columnDefinition = "text")
+    @Convert(converter = YearlyJsonConverter.PropertyTaxesConverter.class)
     @JsonProperty("propertyTaxes")
     private Map<String, PropertyTax> propertyTaxes;
 
     @Embedded
-    @AttributeOverrides({
-            @AttributeOverride(name = "ownerName", column = @Column(name = "owner_name")),
-            @AttributeOverride(name = "id", column = @Column(name = "owner_mailing_id")),
-            @AttributeOverride(name = "formattedAddress", column = @Column(name = "owner_mailing_formatted_address")),
-            @AttributeOverride(name = "addressLine1", column = @Column(name = "owner_mailing_address_line1")),
-            @AttributeOverride(name = "addressLine2", column = @Column(name = "owner_mailing_address_line2")),
-            @AttributeOverride(name = "city", column = @Column(name = "owner_mailing_city")),
-            @AttributeOverride(name = "state", column = @Column(name = "owner_mailing_state")),
-            @AttributeOverride(name = "stateFips", column = @Column(name = "owner_mailing_state_fips")),
-            @AttributeOverride(name = "zipCode", column = @Column(name = "owner_mailing_zip_code"))
-    })
     @JsonProperty("owner")
     private Owner owner;
 

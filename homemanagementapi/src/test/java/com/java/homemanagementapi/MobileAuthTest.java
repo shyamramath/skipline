@@ -3,6 +3,7 @@ package com.java.homemanagementapi;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.java.homemanagementapi.model.Inspection;
 import com.java.homemanagementapi.model.MobileSession;
+import com.java.homemanagementapi.model.Owner;
 import com.java.homemanagementapi.model.User;
 import com.java.homemanagementapi.repository.HomeRepository;
 import com.java.homemanagementapi.repository.InspectionRepository;
@@ -187,6 +188,59 @@ class MobileAuthTest {
         }
 
         assertEquals(0, homes.count());
+    }
+
+    @Test
+    void savedHomesKeepTheirOwnerDetails() throws Exception {
+        String token = signInForToken();
+
+        mvc.perform(post("/home/save").contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + token)
+                .content("""
+                        {"assessorID":"NEW","city":"Austin","owner":{"names":["Pat Doe","Sam Doe"],
+                         "mailingAddress":{"formattedAddress":"1 Main St, Dallas, TX 75001","city":"Dallas"}}}
+                        """)).andExpect(status().isOk());
+
+        details("NEW", token).andExpect(status().isOk())
+                .andExpect(jsonPath("$.city").value("Austin"))
+                .andExpect(jsonPath("$.owner.names[0]").value("Pat Doe"))
+                .andExpect(jsonPath("$.owner.names[1]").value("Sam Doe"))
+                .andExpect(jsonPath("$.owner.mailingAddress.city").value("Dallas"))
+                .andExpect(jsonPath("$.owner.mailingAddress.formattedAddress").value("1 Main St, Dallas, TX 75001"));
+    }
+
+    @Test
+    void homesSavedWithOnlyTheFirstOwnerNameStillShowIt() throws Exception {
+        String token = signInForToken();
+        Home home = new Home();
+        home.setAssessorID("OLD");
+        home.setUser(users.findByEmail("pat@example.com").orElseThrow());
+        Owner owner = new Owner();
+        owner.setOwnerName("Pat Doe");
+        home.setOwner(owner);
+        homes.save(home);
+
+        details("OLD", token).andExpect(jsonPath("$.owner.names[0]").value("Pat Doe"));
+    }
+
+    @Test
+    void savedHomesKeepTheirTaxHistory() throws Exception {
+        String token = signInForToken();
+
+        mvc.perform(post("/home/save").contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + token)
+                .content("""
+                        {"assessorID":"NEW",
+                         "taxAssessments":{"2022":{"year":2022,"value":500,"land":100,"improvements":400},
+                                           "2023":{"year":2023,"value":600,"land":150,"improvements":450}},
+                         "propertyTaxes":{"2023":{"year":2023,"total":8471}}}
+                        """)).andExpect(status().isOk());
+
+        details("NEW", token).andExpect(status().isOk())
+                .andExpect(jsonPath("$.taxAssessments['2022'].value").value(500))
+                .andExpect(jsonPath("$.taxAssessments['2023'].land").value(150))
+                .andExpect(jsonPath("$.taxAssessments['2023'].improvements").value(450))
+                .andExpect(jsonPath("$.propertyTaxes['2023'].total").value(8471));
     }
 
     private ResultActions book(String assessorId, String token) throws Exception {
