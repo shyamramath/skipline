@@ -119,7 +119,8 @@ public class Home {
     @JsonProperty("ownerOccupied")
     private Boolean ownerOccupied;
 
-    @Column(name = "barcode")
+    // Without a length, Hibernate tries to shrink the column to 255 bytes at every startup
+    @Column(name = "barcode", length = 65535)
     @org.hibernate.annotations.JdbcTypeCode(Types.BLOB)
     private byte[] barcode;
 }
