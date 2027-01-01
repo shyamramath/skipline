@@ -122,6 +122,12 @@ public class HomeDetailsController {
     public ResponseEntity<String> savePropertyDetails(@AuthenticationPrincipal OAuth2User principal,
                                                        @RequestBody Home home) throws IOException {
 
+        // Some counties' property records have no assessor ID, and homes are looked up by it
+        if (home.getAssessorID() == null || home.getAssessorID().isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body("This home can't be saved because its property record has no assessor ID.");
+        }
+
 //        String barcodeText = home.getFormattedAddress() != null
 //            ? home.getFormattedAddress()
 //            : home.getAddressLine1() + ", " + home.getCity() + ", " + home.getState() + " " + home.getZipCode();

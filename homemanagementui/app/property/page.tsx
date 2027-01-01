@@ -80,6 +80,9 @@ function PropertyContent() {
   async function handleAddToInventory() {
     if (!property) return;
 
+    // Some counties have no assessor ID, so fall back to RentCast's own ID, as the mobile app does
+    const savedAssessorId = property.assessorID?.trim() || property.id;
+
     setSaveStatus("saving");
     setSaveMessage(null);
 
@@ -89,7 +92,7 @@ function PropertyContent() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(property),
+        body: JSON.stringify({ ...property, assessorID: savedAssessorId }),
       });
 
       const responseText = await response.text();
@@ -102,8 +105,8 @@ function PropertyContent() {
       setSaveMessage(responseText || "Property added to inventory successfully!");
 
       // Redirect to services page for this property
-      window.location.href = property.assessorID
-        ? `${BASE_PATH}/services?assessorId=${encodeURIComponent(property.assessorID)}`
+      window.location.href = savedAssessorId
+        ? `${BASE_PATH}/services?assessorId=${encodeURIComponent(savedAssessorId)}`
         : `${BASE_PATH}/services`;
     } catch (err) {
       setSaveStatus("error");

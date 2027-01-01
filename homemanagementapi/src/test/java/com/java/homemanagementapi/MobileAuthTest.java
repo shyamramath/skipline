@@ -174,6 +174,21 @@ class MobileAuthTest {
         assertEquals(1, homes.findByUserEmail("pat@example.com").size());
     }
 
+    @Test
+    void savingAHomeWithoutAnAssessorIdIsRejected() throws Exception {
+        String token = signInForToken();
+
+        for (String body : List.of("{}", "{\"assessorID\":null}", "{\"assessorID\":\"  \"}")) {
+            mvc.perform(post("/home/save").contentType(MediaType.APPLICATION_JSON)
+                            .header("Authorization", "Bearer " + token)
+                            .content(body))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(content().string("This home can't be saved because its property record has no assessor ID."));
+        }
+
+        assertEquals(0, homes.count());
+    }
+
     private ResultActions book(String assessorId, String token) throws Exception {
         return mvc.perform(post("/inspection/schedule").contentType(MediaType.APPLICATION_JSON)
                 .header("Authorization", "Bearer " + token)
