@@ -145,6 +145,9 @@ interface SelectedPlan {
   type: "inspection" | "maintenance";
 }
 
+// The backend cannot take payments yet, so the buttons that open the payment window are hidden
+const PAYMENTS_ENABLED: boolean = false;
+
 export default function SubscriptionPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabType>("inspection");
@@ -307,16 +310,18 @@ export default function SubscriptionPage() {
                     ))}
                   </ul>
 
-                  <button
-                    onClick={() => handleSelectPlan(plan.id, plan.name, plan.price, "inspection")}
-                    className={`mt-6 w-full rounded-lg py-3 text-sm font-semibold transition-colors ${
-                      plan.popular
-                        ? "bg-blue-600 text-white hover:bg-blue-700"
-                        : "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
-                    }`}
-                  >
-                    Book Inspection
-                  </button>
+                  {PAYMENTS_ENABLED && (
+                    <button
+                      onClick={() => handleSelectPlan(plan.id, plan.name, plan.price, "inspection")}
+                      className={`mt-6 w-full rounded-lg py-3 text-sm font-semibold transition-colors ${
+                        plan.popular
+                          ? "bg-blue-600 text-white hover:bg-blue-700"
+                          : "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                      }`}
+                    >
+                      Book Inspection
+                    </button>
+                  )}
                 </div>
               ))
             : maintenancePlans.map((plan) => {
@@ -377,16 +382,18 @@ export default function SubscriptionPage() {
                       ))}
                     </ul>
 
-                    <button
-                      onClick={() => handleSelectPlan(plan.id, plan.name, price, "maintenance")}
-                      className={`mt-6 w-full rounded-lg py-3 text-sm font-semibold transition-colors ${
-                        plan.popular
-                          ? "bg-blue-600 text-white hover:bg-blue-700"
-                          : "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
-                      }`}
-                    >
-                      Subscribe Now
-                    </button>
+                    {PAYMENTS_ENABLED && (
+                      <button
+                        onClick={() => handleSelectPlan(plan.id, plan.name, price, "maintenance")}
+                        className={`mt-6 w-full rounded-lg py-3 text-sm font-semibold transition-colors ${
+                          plan.popular
+                            ? "bg-blue-600 text-white hover:bg-blue-700"
+                            : "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                        }`}
+                      >
+                        Subscribe Now
+                      </button>
+                    )}
                   </div>
                 );
               })}

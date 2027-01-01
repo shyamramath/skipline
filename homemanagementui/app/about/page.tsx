@@ -4,6 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { APP_CONFIG } from "../config/app.config";
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
@@ -104,7 +106,7 @@ export default function AboutPage() {
             {/* Sathyan Meethal */}
             <div className="flex gap-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
               <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                <Image src="/satyan.jpg" alt="Sathyan Meethal" fill className="object-cover" />
+                <Image src={`${BASE_PATH}/satyan.jpg`} alt="Sathyan Meethal" fill className="object-cover" />
               </div>
               <div>
                 <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Sathyan Meethal</h3>
@@ -118,7 +120,7 @@ export default function AboutPage() {
             {/* Lisa Park */}
             <div className="flex gap-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
               <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                <Image src="/jana.jpeg" alt="Jenna Hill" fill className="object-cover" />
+                <Image src={`${BASE_PATH}/jana.jpeg`} alt="Jenna Hill" fill className="object-cover" />
               </div>
               <div>
                 <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Jenna Hill</h3>

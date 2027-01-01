@@ -18,6 +18,8 @@ const geistMono = Geist_Mono({
 });
 
 const SITE_URL = "https://www.aneighboratx.com";
+// Next.js does not add the base path to these image addresses itself
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const metadata: Metadata = {
   title: {
@@ -28,8 +30,8 @@ export const metadata: Metadata = {
     "HandyNeighbour offers professional home inspection, maintenance management, and property tracking services in Texas. Your trusted neighbor for every home need.",
   metadataBase: new URL(SITE_URL),
   icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
+    icon: `${BASE_PATH}/logo.png`,
+    apple: `${BASE_PATH}/logo.png`,
   },
   openGraph: {
     type: "website",
@@ -40,7 +42,7 @@ export const metadata: Metadata = {
       "Professional home inspection and maintenance management in Texas. Schedule inspections, track your property, and protect your biggest investment with HandyNeighbour.",
     images: [
       {
-        url: "/social-card.png",
+        url: `${BASE_PATH}/social-card.png`,
         width: 1200,
         height: 630,
         alt: "HandyNeighbour — Your Home, Our Priority",
@@ -52,7 +54,7 @@ export const metadata: Metadata = {
     title: "HandyNeighbour — Your Home, Our Priority",
     description:
       "Professional home inspection and maintenance management in Texas. Schedule inspections, track your property, and protect your biggest investment with HandyNeighbour.",
-    images: ["/social-card.png"],
+    images: [`${BASE_PATH}/social-card.png`],
   },
 };
 
